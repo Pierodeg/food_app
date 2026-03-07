@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food App — Palette Colori</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #FAFAFA;
+      color: #2D3436;
+      padding: 40px;
+    }
+
+    h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #2D3436;
+    }
+
+    .subtitle {
+      color: #636e72;
+      margin-bottom: 40px;
+      font-size: 15px;
+    }
+
+    /* PALETTE PRINCIPALE */
+    .section-title {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: #636e72;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      margin-top: 40px;
+    }
+
+    .colors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .color-card {
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .color-swatch {
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .color-info {
+      background: white;
+      padding: 12px 14px;
+    }
+
+    .color-name {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: #2D3436;
+    }
+
+    .color-hex {
+      font-size: 12px;
+      color: #636e72;
+      margin-top: 2px;
+      font-family: monospace;
+    }
+
+    .color-use {
+      font-size: 11px;
+      color: #b2bec3;
+      margin-top: 4px;
+    }
+
+    /* MOCKUP APP */
+    .mockup-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    .phone-mockup {
+      background: white;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+      overflow: hidden;
+    }
+
+    .mockup-label {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: #636e72;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    /* Login mockup */
+    .login-mock {
+      background: #FAFAFA;
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .login-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #FF6B35, #FFE66D);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 12px;
+    }
+
+    .login-title {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: #2D3436;
+    }
+
+    .login-subtitle {
+      font-size: 12px;
+      color: #636e72;
+    }
+
+    .mock-input {
+      background: white;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #b2bec3;
+      border: 2px solid #f0f0f0;
+    }
+
+    .mock-btn-primary {
+      background: linear-gradient(135deg, #FF6B35, #FF8C42);
+      color: white;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 15px rgba(255,107,53,0.4);
+    }
+
+    .mock-btn-google {
+      background: white;
+      border: 2px solid #f0f0f0;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: #2D3436;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Bottom nav mockup */
+    .bottom-nav-mock {
+      background: #FAFAFA;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .nav-content {
+      padding: 20px;
+      min-height: 120px;
+    }
+
+    .nav-greeting {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      color: #2D3436;
+    }
+
+    .nav-subtitle {
+      font-size: 12px;
+      color: #636e72;
+      margin-top: 4px;
+    }
+
+    .nav-bar {
+      background: white;
+      border-radius: 24px 24px 0 0;
+      padding: 12px 8px 8px;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border-radius: 16px;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, #FF6B35, #FF8C42);
+    }
+
+    .nav-item .nav-icon {
+      font-size: 20px;
+    }
+
+    .nav-item .nav-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: #b2bec3;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .nav-item.active .nav-label {
+      color: white;
+    }
+
+    /* Card food mockup */
+    .food-card {
+      background: white;
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .food-emoji {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #FFE66D, #FF6B35);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .food-emoji.teal {
+      background: linear-gradient(135deg, #4ECDC4, #45B649);
+    }
+
+    .food-emoji.purple {
+      background: linear-gradient(135deg, #A29BFE, #6C5CE7);
+    }
+
+    .food-name {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: #2D3436;
+    }
+
+    .food-cal {
+      font-size: 12px;
+      color: #636e72;
+      margin-top: 2px;
+    }
+
+    .food-badge {
+      margin-left: auto;
+      background: #f0fdf4;
+      color: #45B649;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      flex-shrink: 0;
+    }
+
+    /* Nutrienti */
+    .nutrients-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .nutrient-chip {
+      flex: 1;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .nutrient-chip .nut-val {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .nutrient-chip .nut-label {
+      font-size: 10px;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Tipografia */
+    .typo-section {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      margin-top: 16px;
+    }
+
+    .typo-row {
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .typo-row:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .typo-tag {
+      display: inline-block;
+      background: #f0f0f0;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: #636e72;
+      margin-bottom: 8px;
+      font-family: monospace;
+    }
+
+    /* Animazioni hint */
+    .anim-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .anim-card {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    .anim-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .anim-icon:nth-child(1) { animation-delay: 0s; }
+    .anim-icon:nth-child(2) { animation-delay: 0.5s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .anim-title {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: #2D3436;
+      margin-bottom: 4px;
+    }
+
+    .anim-desc {
+      font-size: 11px;
+      color: #636e72;
+    }
+
+    .gradient-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #FF6B35, #FFE66D);
+      color: white;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🥗 Food App — Design System</h1>
+  <p class="subtitle">Palette colori, tipografia e componenti UI</p>
+
+  <!-- PALETTE PRINCIPALE -->
+  <div class="section-title">🎨 Palette Principale</div>
+  <div class="colors-grid">
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #FF6B35, #FF8C42);">🔥</div>
+      <div class="color-info">
+        <div class="color-name">Primario</div>
+        <div class="color-hex">#FF6B35</div>
+        <div class="color-use">Bottoni, CTA, Accenti</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #4ECDC4, #45B649);">🌿</div>
+      <div class="color-info">
+        <div class="color-name">Secondario</div>
+        <div class="color-hex">#4ECDC4</div>
+        <div class="color-use">Dispensa, Nutrienti</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #FFE66D, #FDCB6E);">⭐</div>
+      <div class="color-info">
+        <div class="color-name">Accento</div>
+        <div class="color-hex">#FFE66D</div>
+        <div class="color-use">Highlights, Badge</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #45B649, #2ECC71);">🥦</div>
+      <div class="color-info">
+        <div class="color-name">Verde</div>
+        <div class="color-hex">#45B649</div>
+        <div class="color-use">Successo, Salute</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #A29BFE, #6C5CE7);">💜</div>
+      <div class="color-info">
+        <div class="color-name">Viola</div>
+        <div class="color-hex">#A29BFE</div>
+        <div class="color-use">Piano Nutrizionale</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #FD79A8, #E84393);">🛒</div>
+      <div class="color-info">
+        <div class="color-name">Rosa</div>
+        <div class="color-hex">#FD79A8</div>
+        <div class="color-use">Lista Spesa</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLORI NEUTRI -->
+  <div class="section-title">⬜ Colori Neutri</div>
+  <div class="colors-grid">
+    <div class="color-card">
+      <div class="color-swatch" style="background: #FAFAFA; border: 1px solid #eee;">📄</div>
+      <div class="color-info">
+        <div class="color-name">Sfondo</div>
+        <div class="color-hex">#FAFAFA</div>
+        <div class="color-use">Background principale</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: #FFFFFF; border: 1px solid #eee;">🃏</div>
+      <div class="color-info">
+        <div class="color-name">Card</div>
+        <div class="color-hex">#FFFFFF</div>
+        <div class="color-use">Card e componenti</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: #2D3436;">🖤</div>
+      <div class="color-info">
+        <div class="color-name">Testo</div>
+        <div class="color-hex">#2D3436</div>
+        <div class="color-use">Testo principale</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: #636e72;">💬</div>
+      <div class="color-info">
+        <div class="color-name">Testo secondario</div>
+        <div class="color-hex">#636E72</div>
+        <div class="color-use">Sottotitoli, hint</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLORI PER SEZIONE -->
+  <div class="section-title">📱 Colore per Sezione</div>
+  <div class="colors-grid">
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #4ECDC4, #45B649);">🥦</div>
+      <div class="color-info">
+        <div class="color-name">Dispensa</div>
+        <div class="color-hex">#4ECDC4 → #45B649</div>
+        <div class="color-use">Turchese → Verde</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #FF6B35, #FFE66D);">👨‍🍳</div>
+      <div class="color-info">
+        <div class="color-name">Ricette</div>
+        <div class="color-hex">#FF6B35 → #FFE66D</div>
+        <div class="color-use">Arancione → Giallo</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #A29BFE, #6C5CE7);">📅</div>
+      <div class="color-info">
+        <div class="color-name">Piano</div>
+        <div class="color-hex">#A29BFE → #6C5CE7</div>
+        <div class="color-use">Viola chiaro → Scuro</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #FD79A8, #E84393);">🛒</div>
+      <div class="color-info">
+        <div class="color-name">Lista Spesa</div>
+        <div class="color-hex">#FD79A8 → #E84393</div>
+        <div class="color-use">Rosa chiaro → Scuro</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #FDCB6E, #E17055);">👤</div>
+      <div class="color-info">
+        <div class="color-name">Profilo</div>
+        <div class="color-hex">#FDCB6E → #E17055</div>
+        <div class="color-use">Giallo → Arancio scuro</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOCKUP -->
+  <div class="section-title">📱 Mockup Componenti</div>
+  <div class="mockup-section">
+
+    <!-- Login -->
+    <div class="phone-mockup">
+      <div class="mockup-label">Login Screen</div>
+      <div class="login-mock">
+        <div class="login-header">
+          <div class="login-icon">🥗</div>
+          <div class="login-title">Food App</div>
+          <div class="login-subtitle">Gestisci la tua cucina</div>
+        </div>
+        <div class="mock-input">📧 Email</div>
+        <div class="mock-input">🔒 Password</div>
+        <div class="mock-btn-primary">Accedi</div>
+        <div class="mock-btn-google">🔍 Continua con Google</div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="phone-mockup">
+      <div class="mockup-label">Bottom Navigation</div>
+      <div class="bottom-nav-mock">
+        <div class="nav-content">
+          <div class="nav-greeting">Ciao, Piero! 👋</div>
+          <div class="nav-subtitle">Cosa cuciniamo oggi?</div>
+
+          <div class="nutrients-row">
+            <div class="nutrient-chip" style="background: #fff5f0;">
+              <div class="nut-val" style="color: #FF6B35;">1.840</div>
+              <div class="nut-label" style="color: #FF6B35;">kcal</div>
+            </div>
+            <div class="nutrient-chip" style="background: #f0fffe;">
+              <div class="nut-val" style="color: #4ECDC4;">142g</div>
+              <div class="nut-label" style="color: #4ECDC4;">proteine</div>
+            </div>
+            <div class="nutrient-chip" style="background: #fffbf0;">
+              <div class="nut-val" style="color: #FFE66D;">220g</div>
+              <div class="nut-label" style="color: #FDCB6E;">carbo</div>
+            </div>
+            <div class="nutrient-chip" style="background: #f5f0ff;">
+              <div class="nut-val" style="color: #A29BFE;">58g</div>
+              <div class="nut-label" style="color: #A29BFE;">grassi</div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-bar">
+          <div class="nav-item active">
+            <span class="nav-icon">🥦</span>
+            <span class="nav-label" style="color:white;">Dispensa</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon">👨‍🍳</span>
+            <span class="nav-label">Ricette</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon">📅</span>
+            <span class="nav-label">Piano</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon">🛒</span>
+            <span class="nav-label">Spesa</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label">Profilo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Food Cards -->
+    <div class="phone-mockup">
+      <div class="mockup-label">Card Alimenti</div>
+      <div class="food-card">
+        <div class="food-emoji">🍗</div>
+        <div>
+          <div class="food-name">Pollo</div>
+          <div class="food-cal">165 kcal · 31g proteine</div>
+        </div>
+        <div class="food-badge">500g</div>
+      </div>
+      <div class="food-card">
+        <div class="food-emoji teal">🥦</div>
+        <div>
+          <div class="food-name">Broccoli</div>
+          <div class="food-cal">34 kcal · 2.8g proteine</div>
+        </div>
+        <div class="food-badge">300g</div>
+      </div>
+      <div class="food-card">
+        <div class="food-emoji purple">🍝</div>
+        <div>
+          <div class="food-name">Pasta</div>
+          <div class="food-cal">352 kcal · 12g proteine</div>
+        </div>
+        <div class="food-badge">200g</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TIPOGRAFIA -->
+  <div class="section-title">🔤 Tipografia</div>
+  <div class="typo-section">
+    <div class="typo-row">
+      <span class="typo-tag">Poppins Bold 32px</span>
+      <div style="font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 32px; color: #2D3436;">La tua Dispensa</div>
+    </div>
+    <div class="typo-row">
+      <span class="typo-tag">Poppins SemiBold 20px</span>
+      <div style="font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 20px; color: #2D3436;">Piano Nutrizionale</div>
+    </div>
+    <div class="typo-row">
+      <span class="typo-tag">Nunito Regular 16px</span>
+      <div style="font-family: 'Nunito', sans-serif; font-size: 16px; color: #636e72;">Aggiungi i tuoi alimenti preferiti e tieni traccia dei valori nutrizionali.</div>
+    </div>
+    <div class="typo-row">
+      <span class="typo-tag">Nunito Bold 13px — Label</span>
+      <div style="font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 13px; color: #b2bec3; text-transform: uppercase; letter-spacing: 1px;">CATEGORIE</div>
+    </div>
+  </div>
+
+  <!-- ANIMAZIONI -->
+  <div class="section-title">✨ Animazioni Previste</div>
+  <div class="anim-section">
+    <div class="anim-card">
+      <span class="anim-icon">🥗</span>
+      <div class="anim-title">Float Loading</div>
+      <div class="anim-desc">Cibo che fluttua durante il caricamento</div>
+      <div class="gradient-badge">Lottie</div>
+    </div>
+    <div class="anim-card">
+      <span class="anim-icon">⭐</span>
+      <div class="anim-title">Bounce Button</div>
+      <div class="anim-desc">Rimbalzo sui bottoni al tap</div>
+      <div class="gradient-badge">Flutter</div>
+    </div>
+    <div class="anim-card">
+      <span class="anim-icon">📱</span>
+      <div class="anim-title">Slide Transition</div>
+      <div class="anim-desc">Transizione fluida tra schermate</div>
+      <div class="gradient-badge">Flutter</div>
+    </div>
+    <div class="anim-card">
+      <span class="anim-icon">🎯</span>
+      <div class="anim-title">Hero Animation</div>
+      <div class="anim-desc">Card che si espande a schermata intera</div>
+      <div class="gradient-badge">Flutter</div>
+    </div>
+  </div>
+
+</body>
+</html>

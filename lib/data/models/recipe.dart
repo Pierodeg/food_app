@@ -1,0 +1,90 @@
+import 'food_item.dart';
+import 'recipe_step.dart';
+
+class Recipe {
+  final String id;
+  final String name;
+  final String description;
+  final int prepTime;
+  final int servings;
+  final List<RecipeIngredient> ingredients;
+  final List<RecipeStep> steps;
+  final Nutrients totalNutrients;
+  final List<String> tags;
+  final DateTime createdAt;
+
+  Recipe({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.prepTime,
+    required this.servings,
+    required this.ingredients,
+    required this.steps,
+    required this.totalNutrients,
+    required this.tags,
+    required this.createdAt,
+  });
+
+  factory Recipe.fromMap(Map<String, dynamic> map, String id) {
+    return Recipe(
+      id: id,
+      name: map['name'] ?? '',
+      description: map['description'] ?? '',
+      prepTime: map['prepTime'] ?? 0,
+      servings: map['servings'] ?? 1,
+      ingredients: (map['ingredients'] as List<dynamic>? ?? [])
+          .map((i) => RecipeIngredient.fromMap(i))
+          .toList(),
+      steps: (map['steps'] as List<dynamic>? ?? [])
+          .map((s) => RecipeStep.fromMap(s))
+          .toList()
+        ..sort((a, b) => a.order.compareTo(b.order)),
+      totalNutrients: Nutrients.fromMap(map['totalNutrients'] ?? {}),
+      tags: List<String>.from(map['tags'] ?? []),
+      createdAt: map['createdAt']?.toDate() ?? DateTime.now(),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'name': name,
+      'description': description,
+      'prepTime': prepTime,
+      'servings': servings,
+      'ingredients': ingredients.map((i) => i.toMap()).toList(),
+      'steps': steps.map((s) => s.toMap()).toList(),
+      'totalNutrients': totalNutrients.toMap(),
+      'tags': tags,
+      'createdAt': createdAt,
+    };
+  }
+}
+
+class RecipeIngredient {
+  final String foodName;
+  final double quantity;
+  final String unit;
+
+  RecipeIngredient({
+    required this.foodName,
+    required this.quantity,
+    required this.unit,
+  });
+
+  factory RecipeIngredient.fromMap(Map<String, dynamic> map) {
+    return RecipeIngredient(
+      foodName: map['foodName'] ?? '',
+      quantity: (map['quantity'] ?? 0).toDouble(),
+      unit: map['unit'] ?? 'g',
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'foodName': foodName,
+      'quantity': quantity,
+      'unit': unit,
+    };
+  }
+}
