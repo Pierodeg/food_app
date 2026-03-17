@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/constants/app_icons.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../data/models/recipe.dart';
 import '../../data/models/recipe_step.dart';
 import '../../providers/recipe_provider.dart';
@@ -69,14 +71,21 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                           color: Colors.white.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Text(
-                          '✨ Generata da AI',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppIcon(AppIcons.ai, size: 11, color: Colors.white),
+                            const SizedBox(width: 4),
+                            const Text(
+                              'Generata da AI',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -176,19 +185,25 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                   ],
 
                   // Ingredienti
-                  const Text(
-                    '🥗 Ingredienti',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
+                  Row(
+                    children: [
+                      AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.recipeColor),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Ingredienti',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
                   ),
                   Row(
                     children: [
                       _NutrientCard(
-                        emoji: '🔥',
+                        icon: AppIcons.calorie,
                         label: 'Calorie',
                         value: '${recipe.totalNutrients.calories.toInt()}',
                         unit: 'kcal',
@@ -196,7 +211,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 8),
                       _NutrientCard(
-                        emoji: '💪',
+                        icon: AppIcons.proteine,
                         label: 'Proteine',
                         value: recipe.totalNutrients.proteins.toStringAsFixed(
                           1,
@@ -206,7 +221,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 8),
                       _NutrientCard(
-                        emoji: '⚡',
+                        icon: AppIcons.carboidrati,
                         label: 'Carbo',
                         value: recipe.totalNutrients.carbs.toStringAsFixed(1),
                         unit: 'g',
@@ -214,7 +229,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 8),
                       _NutrientCard(
-                        emoji: '🫧',
+                        icon: AppIcons.grassi,
                         label: 'Grassi',
                         value: recipe.totalNutrients.fats.toStringAsFixed(1),
                         unit: 'g',
@@ -272,14 +287,20 @@ class AiRecipePreviewScreen extends ConsumerWidget {
 
                   // Steps
                   if (recipe.steps.isNotEmpty) ...[
-                    const Text(
-                      '📋 Preparazione',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
+                    Row(
+                      children: [
+                        AppIcon(AppIcons.passaggi, size: 20, color: AppColors.recipeColor),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Preparazione',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     ...recipe.steps.asMap().entries.map(
@@ -340,7 +361,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Ricetta AI salvata! ✅'),
+          content: const Text('Ricetta AI salvata!'),
           backgroundColor: AppColors.recipeColor,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -464,14 +485,14 @@ class _StepCard extends StatelessWidget {
 }
 
 class _NutrientCard extends StatelessWidget {
-  final String emoji;
+  final String icon;
   final String label;
   final String value;
   final String unit;
   final Color color;
 
   const _NutrientCard({
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.value,
     required this.unit,
@@ -489,7 +510,7 @@ class _NutrientCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 20)),
+            AppIcon(icon, size: 20, color: color),
             const SizedBox(height: 4),
             Text(
               value,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/constants/app_icons.dart';
 import '../../../data/models/food_item.dart';
 import '../../../data/services/expiry_database.dart';
 import '../../../data/services/open_food_facts_service.dart';
@@ -92,11 +93,11 @@ class _AddFoodManualTabState extends ConsumerState<AddFoodManualTab> {
     final name = _nameController.text.trim();
     if (name.isEmpty) return '';
     if (_customExpiryDate != null) {
-      return '📅 Personalizzata: ${_formatDate(_customExpiryDate!)}';
+      return 'Personalizzata: ${_formatDate(_customExpiryDate!)}';
     }
     final days = ExpiryDatabase.getDaysForFood(name, _selectedCategory);
     final date = DateTime.now().add(Duration(days: days));
-    return '⏱ Automatica: ${_formatDate(date)} ($days giorni)';
+    return 'Automatica: ${_formatDate(date)} ($days giorni)';
   }
 
   String _formatDate(DateTime date) =>
@@ -248,22 +249,22 @@ class _AddFoodManualTabState extends ConsumerState<AddFoodManualTab> {
                   Row(
                     children: [
                       NutrientChip(
-                        emoji: '🔥', label: 'Kcal',
+                        icon: AppIcons.calorie, label: 'Kcal',
                         value: _fetchedNutrients!.calories.toInt().toString(),
                         color: AppColors.caloriesColor,
                       ),
                       NutrientChip(
-                        emoji: '💪', label: 'Prot',
+                        icon: AppIcons.proteine, label: 'Prot',
                         value: _fetchedNutrients!.proteins.toStringAsFixed(1),
                         color: AppColors.proteinsColor,
                       ),
                       NutrientChip(
-                        emoji: '⚡', label: 'Carbo',
+                        icon: AppIcons.carboidrati, label: 'Carbo',
                         value: _fetchedNutrients!.carbs.toStringAsFixed(1),
                         color: AppColors.carbsColor,
                       ),
                       NutrientChip(
-                        emoji: '🫧', label: 'Grassi',
+                        icon: AppIcons.grassi, label: 'Grassi',
                         value: _fetchedNutrients!.fats.toStringAsFixed(1),
                         color: AppColors.fatsColor,
                       ),
@@ -287,7 +288,7 @@ class _AddFoodManualTabState extends ConsumerState<AddFoodManualTab> {
               _nameController.text.length >= 3) ...[
             const SizedBox(height: 8),
             const Text(
-              'Premi ✨ per cercare i valori nutrizionali',
+              'Premi il pulsante AI per cercare i valori nutrizionali',
               style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 11,
@@ -314,7 +315,7 @@ class _AddFoodManualTabState extends ConsumerState<AddFoodManualTab> {
               ),
               child: Row(
                 children: [
-                  const Text('⏱', style: TextStyle(fontSize: 16)),
+                  const Icon(Icons.timer_outlined, size: 16, color: AppColors.textSecondary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

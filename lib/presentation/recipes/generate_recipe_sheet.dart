@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/constants/app_icons.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../providers/pantry_provider.dart';
 import '../../providers/ai_recipe_provider.dart';
 import 'ai_recipe_preview_screen.dart';
@@ -18,14 +20,14 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
   final Set<String> _selectedPreferences = {};
 
   final List<String> _preferences = [
-    '🥗 Vegetariano',
-    '⚡ Veloce',
-    '💪 Proteico',
-    '🍝 Primo piatto',
-    '🍖 Secondo piatto',
-    '🥗 Insalata',
-    '🍰 Dolce',
-    '🌶️ Piccante',
+    'Vegetariano',
+    'Veloce',
+    'Proteico',
+    'Primo piatto',
+    'Secondo piatto',
+    'Insalata',
+    'Dolce',
+    'Piccante',
   ];
 
   @override
@@ -67,8 +69,8 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                     gradient: AppColors.recipeGradient,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Center(
-                    child: Text('✨', style: TextStyle(fontSize: 22)),
+                  child: Center(
+                    child: AppIcon(AppIcons.ai, size: 22, color: Colors.white),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -110,7 +112,7 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                 children: [
                   // Ingredienti dalla dispensa
                   const Text(
-                    '🥦 Ingredienti disponibili',
+                    'Ingredienti disponibili',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 15,
@@ -140,7 +142,7 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                           ),
                           child: const Center(
                             child: Text(
-                              '🥗 La dispensa è vuota!\nAggiungi alimenti prima di generare.',
+                              'La dispensa è vuota!\nAggiungi alimenti prima di generare.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: 'Poppins',
@@ -222,7 +224,7 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
 
                   // Preferenze
                   const Text(
-                    '🎯 Preferenze',
+                    'Preferenze',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 15,
@@ -337,7 +339,7 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                     : Text(
                         _selectedIngredients.isEmpty
                             ? 'Seleziona almeno 1 ingrediente'
-                            : '✨ Genera Ricetta (${_selectedIngredients.length} ingredienti)',
+                            : 'Genera Ricetta (${_selectedIngredients.length} ingredienti)',
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontWeight: FontWeight.w700,

@@ -12,7 +12,20 @@
           "package_name": "com.example.food_app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "633002511972-h0ot3asbcj0g0bdepbad504v3099hlqo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.food_app",
+            "certificate_hash": "02b5c29162536079eac2ca2641bbed7a10331224"
+          }
+        },
+        {
+          "client_id": "633002511972-s1jucjg8ujo35oot8pftapfp7v93luh3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCalW50jJMpKBmhDkjqsxKPsyq5v47UbNc"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "633002511972-s1jucjg8ujo35oot8pftapfp7v93luh3.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "633002511972-ft61v9trvghtcn92l5chba2og5sf9r8v.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.foodApp"
+              }
+            }
+          ]
         }
       }
     }

@@ -1,4 +1,5 @@
 import 'food_item.dart';
+import '../../core/constants/app_icons.dart';
 
 class MealPlan {
   final String id;
@@ -185,17 +186,17 @@ class MealItem {
 
 // Tipi di pasto
 enum MealType {
-  breakfast('breakfast', 'Colazione', '🌅'),
-  morningSnack('morning_snack', 'Spuntino mattina', '🍎'),
-  lunch('lunch', 'Pranzo', '☀️'),
-  afternoonSnack('afternoon_snack', 'Spuntino pomeriggio', '🥜'),
-  dinner('dinner', 'Cena', '🌙');
+  breakfast('breakfast', 'Colazione', AppIcons.colazione),
+  morningSnack('morning_snack', 'Spuntino mattina', AppIcons.spuntinoMattina),
+  lunch('lunch', 'Pranzo', AppIcons.pranzo),
+  afternoonSnack('afternoon_snack', 'Spuntino pomeriggio', AppIcons.spuntinoPomeriggio),
+  dinner('dinner', 'Cena', AppIcons.cena);
 
   final String value;
   final String label;
-  final String emoji;
+  final String icon;
 
-  const MealType(this.value, this.label, this.emoji);
+  const MealType(this.value, this.label, this.icon);
 
   static MealType fromString(String value) {
     return MealType.values.firstWhere(

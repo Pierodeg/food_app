@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/constants/app_icons.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../data/models/shopping_item.dart';
 import '../../providers/shopping_provider.dart';
 import '../pantry/barcode_scanner_screen.dart';
@@ -75,7 +77,7 @@ class _AddShoppingSheetState extends ConsumerState<_AddShoppingSheet> {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${item.name} aggiunto! ✅'),
+          content: Text('${item.name} aggiunto!'),
           backgroundColor: AppColors.shoppingColor,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -125,8 +127,8 @@ class _AddShoppingSheetState extends ConsumerState<_AddShoppingSheet> {
                     gradient: AppColors.shoppingGradient,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Center(
-                    child: Text('🛒', style: TextStyle(fontSize: 20)),
+                  child: Center(
+                    child: AppIcon(AppIcons.carrello, size: 20, color: Colors.white),
                   ),
                 ),
                 const SizedBox(width: 12),

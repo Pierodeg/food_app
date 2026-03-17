@@ -3,6 +3,8 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/constants/app_icons.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../data/models/meal_plan.dart';
 import '../../providers/meal_plan_provider.dart';
 import '../../providers/pantry_provider.dart';
@@ -64,14 +66,20 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      '📅 Piano Nutrizionale',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
+                    Row(
+                      children: [
+                        AppIcon(AppIcons.navPianoPasti, size: 26, color: Colors.white),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Piano Nutrizionale',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                     Text(
                       'Settimana ${_getWeekLabel(selectedWeek)}',
@@ -301,7 +309,7 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
                                   .showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                      '$itemName consumato! 🍽️'),
+                                      '$itemName consumato!'),
                                   backgroundColor:
                                       AppColors.mealPlanColor,
                                   behavior: SnackBarBehavior.floating,
@@ -344,7 +352,7 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
                                   .showSnackBar(
                                 SnackBar(
                                   content: const Text(
-                                      'Ingredienti mancanti aggiunti alla spesa! 🛒'),
+                                      'Ingredienti mancanti aggiunti alla spesa!'),
                                   backgroundColor:
                                       AppColors.shoppingColor,
                                   behavior: SnackBarBehavior.floating,
@@ -434,10 +442,7 @@ class _MealSection extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
             child: Row(
               children: [
-                Text(
-                  mealType.emoji,
-                  style: const TextStyle(fontSize: 22),
-                ),
+                AppIcon(mealType.icon, size: 22, color: AppColors.mealPlanColor),
                 const SizedBox(width: 10),
                 Text(
                   mealType.label,
@@ -486,11 +491,12 @@ class _MealSection extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Center(
-                        child: Text(
+                        child: AppIcon(
                           item.type == MealItemType.recipe
-                              ? '👨‍🍳'
-                              : '🥗',
-                          style: const TextStyle(fontSize: 16),
+                              ? AppIcons.chef
+                              : AppIcons.ingredienti,
+                          size: 16,
+                          color: AppColors.mealPlanColor,
                         ),
                       ),
                     ),

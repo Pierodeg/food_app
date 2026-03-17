@@ -6,6 +6,7 @@ import 'package:food_app/core/theme/app_theme.dart';
 import 'package:food_app/data/services/notification_service.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
+import 'providers/profile_provider.dart';
 import 'presentation/auth/login_screen.dart';
 import 'presentation/widgets/bottom_nav_bar.dart';
 
@@ -29,6 +30,15 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
+
+    // Crea profilo automaticamente al login (necessario per Google Sign-In)
+    ref.listen(authStateProvider, (_, next) {
+      next.whenData((user) {
+        if (user != null) {
+          ref.read(profileActionsProvider).createProfile(user);
+        }
+      });
+    });
 
     return MaterialApp(
       title: 'Food App',

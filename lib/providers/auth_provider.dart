@@ -1,4 +1,3 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -24,7 +23,7 @@ final authProvider =
 class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   // ignore: unused_field
   final FirebaseService _firebaseService;
-  final GoogleSignIn _googleSignIn = GoogleSignIn(clientId: dotenv.env['GOOGLE_CLIENT_ID'],);
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
   AuthNotifier(this._firebaseService) : super(const AsyncValue.data(null));
 
   // Login con email e password

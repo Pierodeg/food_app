@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_icon.dart';
+import '../../core/constants/app_icons.dart';
 import '../../data/models/food_item.dart';
 import '../../providers/pantry_provider.dart';
 
@@ -34,28 +36,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
     }
   }
 
-  String _getCategoryEmoji(String category) {
-    switch (category) {
-      case 'Carne':
-        return '🥩';
-      case 'Pesce':
-        return '🐟';
-      case 'Verdure':
-        return '🥦';
-      case 'Frutta':
-        return '🍎';
-      case 'Cereali':
-        return '🌾';
-      case 'Latticini':
-        return '🥛';
-      case 'Legumi':
-        return '🫘';
-      case 'Spezie':
-        return '🌶️';
-      default:
-        return '🍽️';
-    }
-  }
+  String _getCategoryIcon(String category) => AppIcons.category(category);
 
   String _formatDate(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}/'
@@ -99,7 +80,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Scadenza aggiornata: ${_formatDate(picked)} ✅'),
+            content: Text('Scadenza aggiornata: ${_formatDate(picked)}'),
             backgroundColor: AppColors.pantryColor,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
@@ -162,7 +143,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                   const SizedBox(height: 16),
 
                   const Text(
-                    '✏️ Modifica Nutrienti',
+                    'Modifica Nutrienti',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 18,
@@ -182,7 +163,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
 
                   // Campi nutrienti
                   _NutrientField(
-                    emoji: '🔥',
+                    icon: AppIcons.calorie,
                     label: 'Calorie',
                     unit: 'kcal',
                     controller: caloriesCtrl,
@@ -190,7 +171,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                   ),
                   const SizedBox(height: 10),
                   _NutrientField(
-                    emoji: '💪',
+                    icon: AppIcons.proteine,
                     label: 'Proteine',
                     unit: 'g',
                     controller: proteinsCtrl,
@@ -198,7 +179,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                   ),
                   const SizedBox(height: 10),
                   _NutrientField(
-                    emoji: '⚡',
+                    icon: AppIcons.carboidrati,
                     label: 'Carboidrati',
                     unit: 'g',
                     controller: carbsCtrl,
@@ -206,7 +187,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                   ),
                   const SizedBox(height: 10),
                   _NutrientField(
-                    emoji: '🫧',
+                    icon: AppIcons.grassi,
                     label: 'Grassi',
                     unit: 'g',
                     controller: fatsCtrl,
@@ -214,7 +195,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                   ),
                   const SizedBox(height: 10),
                   _NutrientField(
-                    emoji: '🌿',
+                    icon: AppIcons.fibre,
                     label: 'Fibre',
                     unit: 'g',
                     controller: fiberCtrl,
@@ -252,7 +233,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                           Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: const Text('Nutrienti aggiornati! ✅'),
+                              content: const Text('Nutrienti aggiornati!'),
                               backgroundColor: AppColors.pantryColor,
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(
@@ -331,28 +312,28 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
           diff.inHours > 0 ? (diff.inHours / 24).ceil() : diff.inDays;
 
       Color color;
-      String emoji;
+      String iconPath;
       String label;
 
       if (daysLeft < 0) {
         color = AppColors.error;
-        emoji = '🔴';
+        iconPath = AppIcons.scaduto;
         label = 'Scaduto';
       } else if (daysLeft == 0) {
         color = AppColors.error;
-        emoji = '🔴';
+        iconPath = AppIcons.scaduto;
         label = 'Scade oggi';
       } else if (daysLeft <= 3) {
         color = const Color(0xFFE17055);
-        emoji = '🟠';
+        iconPath = AppIcons.inScadenzaPresto;
         label = 'Scade tra $daysLeft giorni';
       } else if (daysLeft <= 7) {
         color = const Color(0xFFFDCB6E);
-        emoji = '🟡';
+        iconPath = AppIcons.inScadenza;
         label = 'Scade tra $daysLeft giorni';
       } else {
         color = AppColors.pantryColor;
-        emoji = '🟢';
+        iconPath = AppIcons.fresco;
         label = 'Scade tra $daysLeft giorni';
       }
 
@@ -368,7 +349,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 14)),
+              AppIcon(iconPath, size: 14, color: color),
               const SizedBox(width: 6),
               Text(
                 '$label · ${_formatDate(_item.expiryDate!)}',
@@ -409,10 +390,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 40),
-                      Text(
-                        _getCategoryEmoji(_item.category),
-                        style: const TextStyle(fontSize: 72),
-                      ),
+                      AppIcon(_getCategoryIcon(_item.category), size: 72, color: Colors.white),
                       Text(
                         _item.name,
                         style: const TextStyle(
@@ -580,35 +558,35 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                         value: '${_item.nutrients.calories.toInt()}',
                         unit: 'kcal',
                         color: AppColors.caloriesColor,
-                        emoji: '🔥',
+                        icon: AppIcons.calorie,
                       ),
                       _NutrientCard(
                         label: 'Proteine',
                         value: _item.nutrients.proteins.toStringAsFixed(1),
                         unit: 'g',
                         color: AppColors.proteinsColor,
-                        emoji: '💪',
+                        icon: AppIcons.proteine,
                       ),
                       _NutrientCard(
                         label: 'Carboidrati',
                         value: _item.nutrients.carbs.toStringAsFixed(1),
                         unit: 'g',
                         color: AppColors.carbsColor,
-                        emoji: '⚡',
+                        icon: AppIcons.carboidrati,
                       ),
                       _NutrientCard(
                         label: 'Grassi',
                         value: _item.nutrients.fats.toStringAsFixed(1),
                         unit: 'g',
                         color: AppColors.fatsColor,
-                        emoji: '🫧',
+                        icon: AppIcons.grassi,
                       ),
                       _NutrientCard(
                         label: 'Fibre',
                         value: _item.nutrients.fiber.toStringAsFixed(1),
                         unit: 'g',
                         color: AppColors.fiberColor,
-                        emoji: '🌿',
+                        icon: AppIcons.fibre,
                       ),
                     ],
                   ),
@@ -627,24 +605,27 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            '✨ Si abbina bene con',
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
-                            ),
+                          Row(
+                            children: [
+                              AppIcon(AppIcons.ai, size: 20, color: AppColors.textPrimary),
+                              const SizedBox(width: 8),
+                              const Text(
+                                'Si abbina bene con',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 12),
                           ...suggestions.map(
                             (s) => _SectionCard(
                               child: Row(
                                 children: [
-                                  Text(
-                                    _getCategoryEmoji(s.category),
-                                    style: const TextStyle(fontSize: 28),
-                                  ),
+                                  AppIcon(_getCategoryIcon(s.category), size: 28),
                                   const SizedBox(width: 12),
                                   Text(
                                     s.name,
@@ -679,14 +660,14 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
 
 // Campo input nutriente nel bottom sheet
 class _NutrientField extends StatelessWidget {
-  final String emoji;
+  final String icon;
   final String label;
   final String unit;
   final TextEditingController controller;
   final Color color;
 
   const _NutrientField({
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.unit,
     required this.controller,
@@ -705,7 +686,7 @@ class _NutrientField extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
           child: Center(
-            child: Text(emoji, style: const TextStyle(fontSize: 16)),
+            child: AppIcon(icon, size: 18, color: color),
           ),
         ),
         const SizedBox(width: 12),
@@ -787,14 +768,14 @@ class _NutrientCard extends StatelessWidget {
   final String value;
   final String unit;
   final Color color;
-  final String emoji;
+  final String icon;
 
   const _NutrientCard({
     required this.label,
     required this.value,
     required this.unit,
     required this.color,
-    required this.emoji,
+    required this.icon,
   });
 
   @override
@@ -811,7 +792,7 @@ class _NutrientCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 18)),
+              AppIcon(icon, size: 18, color: color),
               const SizedBox(width: 6),
               Text(
                 label,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import 'register_screen.dart';
 
@@ -27,6 +29,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _showError('Inserisci email e password');
       return;
     }
+    TextInput.finishAutofillContext();
     await ref.read(authProvider.notifier).signIn(
           _emailController.text.trim(),
           _passwordController.text.trim(),
@@ -39,7 +42,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: Colors.red),
+      SnackBar(
+        content: Text(message, style: const TextStyle(fontFamily: 'Poppins')),
+        backgroundColor: AppColors.error,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSizes.radiusM),
+        ),
+      ),
     );
   }
 
@@ -47,7 +57,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
 
-    // Mostra errori
     ref.listen(authProvider, (_, next) {
       next.whenOrNull(
         error: (error, _) => _showError(error.toString()),
@@ -55,133 +64,286 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Logo e titolo
-              const Icon(Icons.restaurant, size: 80, color: Colors.green),
-              const SizedBox(height: 16),
-              const Text(
-                'Food App',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                ),
+      backgroundColor: AppColors.primary,
+      body: Column(
+        children: [
+          // ── Header con gradiente ──────────────────────────────
+          Expanded(
+            flex: 2,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: AppColors.primaryGradient,
               ),
-              const Text(
-                'Gestisci la tua cucina',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: Colors.grey),
-              ),
-              const SizedBox(height: 48),
-
-              // Campo email
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  prefixIcon: Icon(Icons.email_outlined),
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Campo password
-              TextField(
-                controller: _passwordController,
-                obscureText: _obscurePassword,
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  prefixIcon: const Icon(Icons.lock_outlined),
-                  border: const OutlineInputBorder(),
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword
-                        ? Icons.visibility
-                        : Icons.visibility_off),
-                    onPressed: () =>
-                        setState(() => _obscurePassword = !_obscurePassword),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Bottone login
-              ElevatedButton(
-                onPressed: authState.isLoading ? null : _signIn,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: authState.isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text('Accedi', style: TextStyle(fontSize: 16)),
-              ),
-              const SizedBox(height: 16),
-
-              // Divisore
-              const Row(
-                children: [
-                  Expanded(child: Divider()),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('oppure', style: TextStyle(color: Colors.grey)),
-                  ),
-                  Expanded(child: Divider()),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Bottone Google
-              OutlinedButton.icon(
-                onPressed: authState.isLoading ? null : _signInWithGoogle,
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                icon: const Icon(Icons.g_mobiledata, size: 28),
-                label: const Text(
-                  'Continua con Google',
-                  style: TextStyle(fontSize: 16),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Link registrazione
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('Non hai un account? '),
-                  GestureDetector(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const RegisterScreen(),
+              child: SafeArea(
+                bottom: false,
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Icona app
+                      Container(
+                        width: 88,
+                        height: 88,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius:
+                              BorderRadius.circular(AppSizes.radiusXL),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.4),
+                            width: 2,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.restaurant_menu_rounded,
+                          size: 44,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    child: const Text(
-                      'Registrati',
-                      style: TextStyle(
-                        color: Colors.green,
-                        fontWeight: FontWeight.bold,
+                      const SizedBox(height: AppSizes.paddingM),
+                      const Text(
+                        'Food App',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 32,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          height: 1.2,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: AppSizes.paddingXS),
+                      Text(
+                        'Gestisci la tua cucina',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.white.withOpacity(0.85),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ],
+            ),
           ),
+
+          // ── Form card con angoli arrotondati ─────────────────
+          Expanded(
+            flex: 3,
+            child: Container(
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                color: AppColors.background,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppSizes.radiusXL),
+                ),
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.paddingL,
+                  AppSizes.paddingXL,
+                  AppSizes.paddingL,
+                  AppSizes.paddingL,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Titolo sezione
+                    Text(
+                      'Bentornato 👋',
+                      style: AppTextStyles.displayMedium,
+                    ),
+                    const SizedBox(height: AppSizes.paddingXS),
+                    Text(
+                      'Accedi per continuare',
+                      style: AppTextStyles.bodyMedium,
+                    ),
+                    const SizedBox(height: AppSizes.paddingXL),
+
+                    // Campi con autofill
+                    AutofillGroup(
+                      child: Column(
+                        children: [
+                          // Campo email
+                          TextField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.email],
+                            textInputAction: TextInputAction.next,
+                            decoration: const InputDecoration(
+                              labelText: 'Email',
+                              prefixIcon: Icon(
+                                Icons.email_outlined,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppSizes.paddingM),
+
+                          // Campo password
+                          TextField(
+                            controller: _passwordController,
+                            obscureText: _obscurePassword,
+                            autofillHints: const [AutofillHints.password],
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _signIn(),
+                            decoration: InputDecoration(
+                              labelText: 'Password',
+                              prefixIcon: const Icon(
+                                Icons.lock_outlined,
+                                color: AppColors.textSecondary,
+                              ),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                  color: AppColors.textSecondary,
+                                ),
+                                onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSizes.paddingXL),
+
+                    // Bottone accedi con gradiente
+                    _GradientButton(
+                      label: 'Accedi',
+                      isLoading: authState.isLoading,
+                      onPressed: authState.isLoading ? null : _signIn,
+                    ),
+                    const SizedBox(height: AppSizes.paddingM),
+
+                    // Divisore
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: AppSizes.paddingM),
+                          child: Text(
+                            'oppure',
+                            style: AppTextStyles.bodySmall,
+                          ),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: AppSizes.paddingM),
+
+                    // Bottone Google
+                    OutlinedButton.icon(
+                      onPressed:
+                          authState.isLoading ? null : _signInWithGoogle,
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: AppSizes.paddingM),
+                        side: const BorderSide(
+                            color: AppColors.divider, width: 2),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppSizes.radiusL),
+                        ),
+                        foregroundColor: AppColors.textPrimary,
+                        backgroundColor: AppColors.surface,
+                      ),
+                      icon: const Icon(Icons.g_mobiledata,
+                          size: 28, color: AppColors.primary),
+                      label: Text(
+                        'Continua con Google',
+                        style: AppTextStyles.bodyLarge
+                            .copyWith(color: AppColors.textPrimary),
+                      ),
+                    ),
+                    const SizedBox(height: AppSizes.paddingXL),
+
+                    // Link registrazione
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Non hai un account? ',
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                        GestureDetector(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const RegisterScreen(),
+                            ),
+                          ),
+                          child: Text(
+                            'Registrati',
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Bottone con gradiente primario ────────────────────────────
+class _GradientButton extends StatelessWidget {
+  const _GradientButton({
+    required this.label,
+    required this.isLoading,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool isLoading;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 54,
+        decoration: BoxDecoration(
+          gradient: onPressed != null
+              ? AppColors.primaryGradient
+              : const LinearGradient(
+                  colors: [AppColors.textDisabled, AppColors.textDisabled],
+                ),
+          borderRadius: BorderRadius.circular(AppSizes.radiusL),
+          boxShadow: onPressed != null
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  )
+                ]
+              : [],
+        ),
+        child: Center(
+          child: isLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2.5,
+                  ),
+                )
+              : Text(label, style: AppTextStyles.labelLarge),
         ),
       ),
     );

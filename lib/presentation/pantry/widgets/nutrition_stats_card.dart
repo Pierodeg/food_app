@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/constants/app_icons.dart';
 import '../../../data/models/food_item.dart';
 
 class NutritionStatsCard extends StatelessWidget {
   final List<FoodItem> items;
+  final bool showEmptyState;
 
-  const NutritionStatsCard({super.key, required this.items});
+  const NutritionStatsCard({super.key, required this.items, this.showEmptyState = false});
 
   double get _totalCalories => items.fold(
       0, (sum, i) => sum + (i.nutrients.calories * i.quantity / 100));
@@ -39,7 +42,65 @@ class NutritionStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (_totalCalories == 0) return const SizedBox.shrink();
+    if (_totalCalories == 0) {
+      if (!showEmptyState) return const SizedBox.shrink();
+      return Container(
+        margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                gradient: AppColors.pantryGradient,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Center(
+                child: AppIcon(AppIcons.calorie, size: 24, color: Colors.white),
+              ),
+            ),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Statistiche Dispensa',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Aggiungi alimenti per visualizzare le statistiche nutrizionali',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -75,8 +136,8 @@ class NutritionStatsCard extends StatelessWidget {
                     gradient: AppColors.pantryGradient,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Center(
-                    child: Text('📊', style: TextStyle(fontSize: 18)),
+                  child: Center(
+                    child: AppIcon(AppIcons.calorie, size: 20, color: Colors.white),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -94,13 +155,19 @@ class NutritionStatsCard extends StatelessWidget {
             // Preview kcal sempre visibile anche da chiuso
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                '🔥 ${_totalCalories.toInt()} kcal totali',
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
+              child: Row(
+                children: [
+                  AppIcon(AppIcons.calorie, size: 14, color: AppColors.caloriesColor),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${_totalCalories.toInt()} kcal totali',
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
             iconColor: AppColors.pantryColor,
@@ -153,7 +220,7 @@ class NutritionStatsCard extends StatelessWidget {
                     child: Column(
                       children: [
                         _MacroRow(
-                          emoji: '💪',
+                          icon: AppIcons.proteine,
                           label: 'Proteine',
                           value: _totalProteins,
                           color: AppColors.proteinsColor,
@@ -163,7 +230,7 @@ class NutritionStatsCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         _MacroRow(
-                          emoji: '⚡',
+                          icon: AppIcons.carboidrati,
                           label: 'Carboidrati',
                           value: _totalCarbs,
                           color: AppColors.carbsColor,
@@ -173,7 +240,7 @@ class NutritionStatsCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         _MacroRow(
-                          emoji: '🫧',
+                          icon: AppIcons.grassi,
                           label: 'Grassi',
                           value: _totalFats,
                           color: AppColors.fatsColor,
@@ -183,7 +250,7 @@ class NutritionStatsCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         _MacroRow(
-                          emoji: '🌿',
+                          icon: AppIcons.fibre,
                           label: 'Fibre',
                           value: _totalFiber,
                           color: AppColors.pantryColor,
@@ -225,14 +292,14 @@ class NutritionStatsCard extends StatelessWidget {
 
 // ── Riga macro con barra progresso ──
 class _MacroRow extends StatelessWidget {
-  final String emoji;
+  final String icon;
   final String label;
   final double value;
   final Color color;
   final double percentage;
 
   const _MacroRow({
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.value,
     required this.color,
@@ -246,7 +313,7 @@ class _MacroRow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 12)),
+            AppIcon(icon, size: 12, color: color),
             const SizedBox(width: 4),
             Text(
               label,
@@ -301,16 +368,16 @@ class _CategoryBars extends StatelessWidget {
     'Altro': AppColors.textDisabled,
   };
 
-  static const _categoryEmojis = {
-    'Carne': '🥩',
-    'Pesce': '🐟',
-    'Verdure': '🥦',
-    'Frutta': '🍎',
-    'Cereali': '🌾',
-    'Latticini': '🥛',
-    'Legumi': '🫘',
-    'Spezie': '🌶️',
-    'Altro': '🍽️',
+  static const _categoryIcons = {
+    'Carne': AppIcons.carne,
+    'Pesce': AppIcons.pesce,
+    'Verdure': AppIcons.verdure,
+    'Frutta': AppIcons.frutta,
+    'Cereali': AppIcons.cereali,
+    'Latticini': AppIcons.latticini,
+    'Legumi': AppIcons.legumi,
+    'Spezie': AppIcons.spezie,
+    'Altro': AppIcons.altro,
   };
 
   @override
@@ -330,7 +397,7 @@ class _CategoryBars extends StatelessWidget {
     return Column(
       children: sorted.map((entry) {
         final color = _categoryColors[entry.key] ?? AppColors.textDisabled;
-        final emoji = _categoryEmojis[entry.key] ?? '🍽️';
+        final iconPath = _categoryIcons[entry.key] ?? AppIcons.altro;
         final pct = entry.value / maxCount;
 
         return Padding(
@@ -341,7 +408,7 @@ class _CategoryBars extends StatelessWidget {
                 width: 80,
                 child: Row(
                   children: [
-                    Text(emoji, style: const TextStyle(fontSize: 12)),
+                    AppIcon(iconPath, size: 12, color: color),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(

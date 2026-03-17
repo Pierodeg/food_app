@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/constants/app_icons.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../providers/profile_provider.dart';
 import '../pantry/pantry_screen.dart';
 import '../recipes/recipes_screen.dart';
@@ -44,33 +46,28 @@ class _MainScreenState extends ConsumerState<MainScreen>
   final List<_NavItem> _navItems = [
     _NavItem(
       label: 'Dispensa',
-      icon: Icons.kitchen_outlined,
-      activeIcon: Icons.kitchen,
+      iconPath: AppIcons.navDispensa,
       gradient: AppColors.pantryGradient,
     ),
     _NavItem(
       label: 'Ricette',
-      icon: Icons.menu_book_outlined,
-      activeIcon: Icons.menu_book,
+      iconPath: AppIcons.navRicette,
       gradient: AppColors.recipeGradient,
     ),
     _NavItem(
       label: 'Home',
-      icon: Icons.home_outlined,
-      activeIcon: Icons.home,
+      iconPath: AppIcons.navHome,
       gradient: AppColors.homeGradient,
       isCenter: true,
     ),
     _NavItem(
       label: 'Piano',
-      icon: Icons.calendar_month_outlined,
-      activeIcon: Icons.calendar_month,
+      iconPath: AppIcons.navPianoPasti,
       gradient: AppColors.mealPlanGradient,
     ),
     _NavItem(
       label: 'Spesa',
-      icon: Icons.shopping_cart_outlined,
-      activeIcon: Icons.shopping_cart,
+      iconPath: AppIcons.navSpesa,
       gradient: AppColors.shoppingGradient,
     ),
   ];
@@ -130,17 +127,17 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         ],
                       ),
                       child: Center(
-                        child: Text(
-                          profile?.name.isNotEmpty == true
-                              ? profile!.name[0].toUpperCase()
-                              : '👤',
-                          style: const TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
+                        child: profile?.name.isNotEmpty == true
+                            ? Text(
+                                profile!.name[0].toUpperCase(),
+                                style: const TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : AppIcon(AppIcons.avatar, size: 22, color: Colors.white),
                       ),
                     ),
                 loading:
@@ -218,10 +215,12 @@ class _MainScreenState extends ConsumerState<MainScreen>
                     ]
                     : null,
           ),
-          child: Icon(
-            isActive ? item.activeIcon : item.icon,
-            color: isActive ? Colors.white : AppColors.textDisabled,
-            size: 28,
+          child: Center(
+            child: AppIcon(
+              item.iconPath,
+              size: 28,
+              color: isActive ? Colors.white : AppColors.textDisabled,
+            ),
           ),
         ),
       );
@@ -243,10 +242,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              isActive ? item.activeIcon : item.icon,
-              color: isActive ? Colors.white : AppColors.textDisabled,
+            AppIcon(
+              item.iconPath,
               size: 22,
+              color: isActive ? Colors.white : AppColors.textDisabled,
             ),
             if (isActive) ...[
               const SizedBox(width: 6),
@@ -269,15 +268,13 @@ class _MainScreenState extends ConsumerState<MainScreen>
 
 class _NavItem {
   final String label;
-  final IconData icon;
-  final IconData activeIcon;
+  final String iconPath;
   final LinearGradient gradient;
   final bool isCenter;
 
   _NavItem({
     required this.label,
-    required this.icon,
-    required this.activeIcon,
+    required this.iconPath,
     required this.gradient,
     this.isCenter = false,
   });

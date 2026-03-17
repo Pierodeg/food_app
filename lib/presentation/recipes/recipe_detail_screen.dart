@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/constants/app_icons.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../data/models/recipe.dart';
 import '../../data/models/recipe_step.dart';
 import '../../providers/recipe_provider.dart';
@@ -46,8 +48,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 40),
-                      const Text('👨‍🍳',
-                          style: TextStyle(fontSize: 64)),
+                      AppIcon(AppIcons.chef, size: 64, color: Colors.white),
                       Text(
                         recipe.name,
                         style: const TextStyle(
@@ -83,7 +84,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                   Row(
                     children: [
                       _NutrientCard(
-                        emoji: '🔥',
+                        icon: AppIcons.calorie,
                         label: 'Calorie',
                         value:
                             '${recipe.totalNutrients.calories.toInt()}',
@@ -92,7 +93,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 8),
                       _NutrientCard(
-                        emoji: '💪',
+                        icon: AppIcons.proteine,
                         label: 'Proteine',
                         value: recipe.totalNutrients.proteins
                             .toStringAsFixed(1),
@@ -101,7 +102,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 8),
                       _NutrientCard(
-                        emoji: '⚡',
+                        icon: AppIcons.carboidrati,
                         label: 'Carbo',
                         value: recipe.totalNutrients.carbs
                             .toStringAsFixed(1),
@@ -110,7 +111,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 8),
                       _NutrientCard(
-                        emoji: '🫧',
+                        icon: AppIcons.grassi,
                         label: 'Grassi',
                         value: recipe.totalNutrients.fats
                             .toStringAsFixed(1),
@@ -122,14 +123,20 @@ class RecipeDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 20),
 
                   // Ingredienti
-                  const Text(
-                    '🥗 Ingredienti',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
+                  Row(
+                    children: [
+                      AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.recipeColor),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Ingredienti',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   ...recipe.ingredients.map(
@@ -175,14 +182,20 @@ class RecipeDetailScreen extends ConsumerWidget {
 
                   // Fasi preparazione
                   if (recipe.steps.isNotEmpty) ...[
-                    const Text(
-                      '📋 Preparazione',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
+                    Row(
+                      children: [
+                        AppIcon(AppIcons.passaggi, size: 20, color: AppColors.recipeColor),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Preparazione',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     ...recipe.steps.asMap().entries.map(
@@ -205,14 +218,14 @@ class RecipeDetailScreen extends ConsumerWidget {
 }
 
 class _NutrientCard extends StatelessWidget {
-  final String emoji;
+  final String icon;
   final String label;
   final String value;
   final String unit;
   final Color color;
 
   const _NutrientCard({
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.value,
     required this.unit,
@@ -230,7 +243,7 @@ class _NutrientCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 20)),
+            AppIcon(icon, size: 20, color: color),
             const SizedBox(height: 4),
             Text(
               value,

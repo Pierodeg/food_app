@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:food_app/core/theme/app_theme.dart';
+import 'package:food_app/core/constants/app_icons.dart';
+import 'package:food_app/core/widgets/app_icon.dart';
 import 'package:food_app/data/models/food_item.dart';
 import 'package:food_app/data/models/shopping_item.dart';
 import 'package:food_app/data/services/expiry_database.dart';
@@ -112,7 +114,7 @@ class _BarcodeScannerScreenState
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  '🔍 Prodotto non trovato',
+                  'Prodotto non trovato',
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 18,
@@ -278,7 +280,7 @@ class _BarcodeScannerScreenState
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('$name aggiunto! ✅'),
+                            content: Text('$name aggiunto!'),
                             backgroundColor: _accentColor,
                             behavior: SnackBarBehavior.floating,
                             shape: RoundedRectangleBorder(
@@ -365,7 +367,7 @@ class _BarcodeScannerScreenState
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    const Text('🛒', style: TextStyle(fontSize: 32)),
+                    AppIcon(AppIcons.carrello, size: 32, color: _accentColor),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -407,8 +409,7 @@ class _BarcodeScannerScreenState
                   ),
                   child: Row(
                     children: [
-                      const Text('⏱',
-                          style: TextStyle(fontSize: 14)),
+                      const Icon(Icons.timer_outlined, size: 14, color: AppColors.pantryColor),
                       const SizedBox(width: 8),
                       Text(
                         'Scadenza automatica: $daysLeft giorni',
@@ -427,28 +428,28 @@ class _BarcodeScannerScreenState
                 Row(
                   children: [
                     _NutrientInfo(
-                      emoji: '🔥',
+                      icon: AppIcons.calorie,
                       label: 'Kcal',
                       value: _foundItem!.nutrients.calories
                           .toInt().toString(),
                       color: AppColors.caloriesColor,
                     ),
                     _NutrientInfo(
-                      emoji: '💪',
+                      icon: AppIcons.proteine,
                       label: 'Prot',
                       value: _foundItem!.nutrients.proteins
                           .toStringAsFixed(1),
                       color: AppColors.proteinsColor,
                     ),
                     _NutrientInfo(
-                      emoji: '⚡',
+                      icon: AppIcons.carboidrati,
                       label: 'Carbo',
                       value: _foundItem!.nutrients.carbs
                           .toStringAsFixed(1),
                       color: AppColors.carbsColor,
                     ),
                     _NutrientInfo(
-                      emoji: '🫧',
+                      icon: AppIcons.grassi,
                       label: 'Grassi',
                       value: _foundItem!.nutrients.fats
                           .toStringAsFixed(1),
@@ -567,7 +568,7 @@ class _BarcodeScannerScreenState
                         _controller.start();
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('$name aggiunto! ✅'),
+                            content: Text('$name aggiunto!'),
                             backgroundColor: _accentColor,
                             behavior: SnackBarBehavior.floating,
                             shape: RoundedRectangleBorder(
@@ -648,8 +649,8 @@ class _BarcodeScannerScreenState
                   Expanded(
                     child: Text(
                       widget.mode == ScannerMode.shopping
-                          ? '🛒 Scansiona per Spesa'
-                          : '📷 Scansiona Barcode',
+                          ? 'Scansiona per Spesa'
+                          : 'Scansiona Barcode',
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 18,
@@ -722,9 +723,8 @@ class _BarcodeScannerScreenState
                           color: _accentColor.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Center(
-                          child: Text('🛒',
-                              style: TextStyle(fontSize: 22)),
+                        child: Center(
+                          child: AppIcon(AppIcons.carrello, size: 22, color: _accentColor),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -843,13 +843,13 @@ class _ScannerOverlayPainter extends CustomPainter {
 }
 
 class _NutrientInfo extends StatelessWidget {
-  final String emoji;
+  final String icon;
   final String label;
   final String value;
   final Color color;
 
   const _NutrientInfo({
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.value,
     required this.color,
@@ -867,7 +867,7 @@ class _NutrientInfo extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 16)),
+            AppIcon(icon, size: 16, color: color),
             Text(
               value,
               style: TextStyle(

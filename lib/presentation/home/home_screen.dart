@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_icon.dart';
+import '../../core/constants/app_icons.dart';
 import '../../data/models/food_item.dart';
 import '../../data/models/user_profile.dart';
 import '../../providers/pantry_provider.dart';
@@ -61,23 +63,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     profileAsync.when(
-                      data: (profile) => Text(
-                        'Ciao, ${profile?.name.split(' ').first ?? 'Utente'}! 👋',
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
+                      data: (profile) => Row(
+                        children: [
+                          Text(
+                            'Ciao, ${profile?.name.split(' ').first ?? 'Utente'}!',
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          AppIcon(AppIcons.saluto, size: 22, color: Colors.white),
+                        ],
                       ),
-                      loading: () => const Text(
-                        'Ciao! 👋',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
+                      loading: () => Row(
+                        children: [
+                          const Text(
+                            'Ciao!',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          AppIcon(AppIcons.saluto, size: 22, color: Colors.white),
+                        ],
                       ),
                       error: (_, __) => const SizedBox.shrink(),
                     ),
@@ -102,7 +116,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           SliverToBoxAdapter(
             child: profileAsync.when(
               data: (profile) {
-                if (profile == null) return const SizedBox.shrink();
+                if (profile == null) return const _EmptyGoalsCard();
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: _GoalProgressCard(profile: profile),
@@ -118,7 +132,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           // Riepilogo dispensa
           SliverToBoxAdapter(
             child: pantryAsync.when(
-              data: (items) => NutritionStatsCard(items: items),
+              data: (items) => NutritionStatsCard(items: items, showEmptyState: true),
               loading: () => const SizedBox.shrink(),
               error: (_, __) => const SizedBox.shrink(),
             ),
@@ -147,13 +161,80 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 itemCount: items.length,
                 onTap: widget.onGoToRecipes,
               ),
-              loading: () => const SizedBox.shrink(),
-              error: (_, __) => const SizedBox.shrink(),
+              loading: () => _RecipesBannerCard(itemCount: 0, onTap: widget.onGoToRecipes),
+              error: (_, __) => _RecipesBannerCard(itemCount: 0, onTap: widget.onGoToRecipes),
             ),
           ),
 
           const SliverToBoxAdapter(child: SizedBox(height: 80)),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Card obiettivi vuota (nuovo utente) ──────────────────────
+class _EmptyGoalsCard extends StatelessWidget {
+  const _EmptyGoalsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.homeColorSurface,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Center(
+                child: AppIcon(AppIcons.obiettivo, size: 22, color: AppColors.homeColor),
+              ),
+            ),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Obiettivi Giornalieri',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 3),
+                  Text(
+                    'Apri il profilo per impostare i tuoi obiettivi nutrizionali',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -187,14 +268,20 @@ class _GoalProgressCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                '🎯 Obiettivi Giornalieri',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
+              Row(
+                children: [
+                  AppIcon(AppIcons.obiettivo, size: 18, color: AppColors.textPrimary),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'Obiettivi Giornalieri',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
               ),
               GestureDetector(
                 onTap: () => _showEditGoals(context, ref),
@@ -222,25 +309,25 @@ class _GoalProgressCard extends ConsumerWidget {
           Row(
             children: [
               _GoalChip(
-                emoji: '🔥',
+                icon: AppIcons.calorie,
                 label: 'Kcal',
                 value: goals.calories.toInt().toString(),
                 color: AppColors.caloriesColor,
               ),
               _GoalChip(
-                emoji: '💪',
+                icon: AppIcons.proteine,
                 label: 'Prot',
                 value: '${goals.proteins.toInt()}g',
                 color: AppColors.proteinsColor,
               ),
               _GoalChip(
-                emoji: '⚡',
+                icon: AppIcons.carboidrati,
                 label: 'Carbo',
                 value: '${goals.carbs.toInt()}g',
                 color: AppColors.carbsColor,
               ),
               _GoalChip(
-                emoji: '🫧',
+                icon: AppIcons.grassi,
                 label: 'Grassi',
                 value: '${goals.fats.toInt()}g',
                 color: AppColors.fatsColor,
@@ -263,13 +350,13 @@ class _GoalProgressCard extends ConsumerWidget {
 }
 
 class _GoalChip extends StatelessWidget {
-  final String emoji;
+  final String icon;
   final String label;
   final String value;
   final Color color;
 
   const _GoalChip({
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.value,
     required this.color,
@@ -287,7 +374,7 @@ class _GoalChip extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 14)),
+            AppIcon(icon, size: 14, color: color),
             const SizedBox(height: 2),
             Text(
               value,
@@ -356,7 +443,7 @@ class _ExpiringCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Text('⚠️', style: TextStyle(fontSize: 16)),
+                  AppIcon(AppIcons.avviso, size: 16, color: AppColors.error),
                   const SizedBox(width: 8),
                   Text(
                     '${expiring.length} aliment${expiring.length == 1 ? 'o' : 'i'} in scadenza',
@@ -404,9 +491,10 @@ class _ExpiringCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Center(
-                          child: Text(
-                            _categoryEmoji(item.category),
-                            style: const TextStyle(fontSize: 18),
+                          child: AppIcon(
+                            AppIcons.category(item.category),
+                            size: 22,
+                            color: color,
                           ),
                         ),
                       ),
@@ -456,19 +544,6 @@ class _ExpiringCard extends StatelessWidget {
     );
   }
 
-  String _categoryEmoji(String category) {
-    switch (category) {
-      case 'Carne': return '🥩';
-      case 'Pesce': return '🐟';
-      case 'Verdure': return '🥦';
-      case 'Frutta': return '🍎';
-      case 'Cereali': return '🌾';
-      case 'Latticini': return '🥛';
-      case 'Legumi': return '🫘';
-      case 'Spezie': return '🌶️';
-      default: return '🍽️';
-    }
-  }
 }
 
 // ─── Banner ricette ───────────────────────────────────────────
@@ -483,7 +558,7 @@ class _RecipesBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (itemCount == 0) return const SizedBox.shrink();
+    final isEmpty = itemCount == 0;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -504,15 +579,15 @@ class _RecipesBannerCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Text('🍽️', style: TextStyle(fontSize: 32)),
+              AppIcon(AppIcons.piatto, size: 32, color: Colors.white),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Cosa cucino oggi?',
-                      style: TextStyle(
+                      isEmpty ? 'Scopri le ricette AI' : 'Cosa cucino oggi?',
+                      style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -520,8 +595,10 @@ class _RecipesBannerCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Scopri ricette con gli ingredienti che hai',
-                      style: TextStyle(
+                      isEmpty
+                          ? 'Aggiungi ingredienti alla dispensa per ricette personalizzate'
+                          : 'Scopri ricette con gli ingredienti che hai',
+                      style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 11,
                         color: Colors.white70,
@@ -537,9 +614,9 @@ class _RecipesBannerCard extends StatelessWidget {
                   color: Colors.white.withOpacity(0.25),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
-                  'Vai →',
-                  style: TextStyle(
+                child: Text(
+                  isEmpty ? 'Vai →' : 'Vai →',
+                  style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -604,7 +681,7 @@ class _EditGoalsSheetState extends ConsumerState<_EditGoalsSheet> {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Obiettivi aggiornati! ✅'),
+          content: const Text('Obiettivi aggiornati!'),
           backgroundColor: AppColors.homeColor,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -641,40 +718,46 @@ class _EditGoalsSheetState extends ConsumerState<_EditGoalsSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              '🎯 Modifica Obiettivi',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
+            Row(
+              children: [
+                AppIcon(AppIcons.obiettivo, size: 22, color: AppColors.textPrimary),
+                const SizedBox(width: 8),
+                const Text(
+                  'Modifica Obiettivi',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 20),
             _GoalInput(
               controller: _caloriesController,
-              label: '🔥 Calorie giornaliere',
+              label: 'Calorie giornaliere',
               unit: 'kcal',
               color: AppColors.caloriesColor,
             ),
             const SizedBox(height: 10),
             _GoalInput(
               controller: _proteinsController,
-              label: '💪 Proteine',
+              label: 'Proteine',
               unit: 'g',
               color: AppColors.proteinsColor,
             ),
             const SizedBox(height: 10),
             _GoalInput(
               controller: _carbsController,
-              label: '⚡ Carboidrati',
+              label: 'Carboidrati',
               unit: 'g',
               color: AppColors.carbsColor,
             ),
             const SizedBox(height: 10),
             _GoalInput(
               controller: _fatsController,
-              label: '🫧 Grassi',
+              label: 'Grassi',
               unit: 'g',
               color: AppColors.fatsColor,
             ),

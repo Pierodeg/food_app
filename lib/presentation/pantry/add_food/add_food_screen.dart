@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/constants/app_icons.dart';
+import '../../../core/widgets/app_icon.dart';
 import '../../../data/models/food_item.dart';
 import '../../../providers/pantry_provider.dart';
 import '../../../data/services/open_food_facts_service.dart';
@@ -155,7 +157,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
           diff.inHours > 0 ? (diff.inHours / 24).ceil() : diff.inDays;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${item.name} aggiunto! Scade tra $daysLeft giorni ✅'),
+          content: Text('${item.name} aggiunto! Scade tra $daysLeft giorni'),
           backgroundColor: AppColors.pantryColor,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -225,8 +227,8 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                             color: AppColors.pantryColor.withOpacity(0.12),
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Center(
-                            child: Text('🥗', style: TextStyle(fontSize: 24)),
+                          child: Center(
+                            child: AppIcon(AppIcons.ingredienti, size: 24),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -262,25 +264,25 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                     Row(
                       children: [
                         _NutrientChip(
-                          emoji: '🔥',
+                          icon: AppIcons.calorie,
                           label: 'Kcal',
                           value: item.nutrients.calories.toInt().toString(),
                           color: AppColors.caloriesColor,
                         ),
                         _NutrientChip(
-                          emoji: '💪',
+                          icon: AppIcons.proteine,
                           label: 'Prot',
                           value: item.nutrients.proteins.toStringAsFixed(1),
                           color: AppColors.proteinsColor,
                         ),
                         _NutrientChip(
-                          emoji: '⚡',
+                          icon: AppIcons.carboidrati,
                           label: 'Carbo',
                           value: item.nutrients.carbs.toStringAsFixed(1),
                           color: AppColors.carbsColor,
                         ),
                         _NutrientChip(
-                          emoji: '🫧',
+                          icon: AppIcons.grassi,
                           label: 'Grassi',
                           value: item.nutrients.fats.toStringAsFixed(1),
                           color: AppColors.fatsColor,
@@ -447,7 +449,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                           Expanded(
                             child: Text(
                               customExpiry != null
-                                  ? '📅 Personalizzata: ${formatDate(customExpiry!)}'
+                                  ? 'Personalizzata: ${formatDate(customExpiry!)}'
                                   : '⏱ Automatica: ${formatDate(autoExpiry)} ($daysLeft giorni)',
                               style: const TextStyle(
                                 fontFamily: 'Poppins',
@@ -599,7 +601,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
     final name = _nameController.text.trim();
     if (name.isEmpty) return '';
     if (_customExpiryDate != null) {
-      return '📅 Scadenza personalizzata: ${_formatDate(_customExpiryDate!)}';
+      return 'Scadenza personalizzata: ${_formatDate(_customExpiryDate!)}';
     }
     final days = ExpiryDatabase.getDaysForFood(name, _selectedCategory);
     final date = DateTime.now().add(Duration(days: days));
@@ -648,8 +650,8 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                         gradient: AppColors.pantryGradient,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Center(
-                        child: Text('🥦', style: TextStyle(fontSize: 20)),
+                      child: Center(
+                        child: AppIcon(AppIcons.navDispensa, size: 20),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -720,8 +722,8 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                     ),
                     dividerColor: Colors.transparent,
                     tabs: const [
-                      Tab(text: '🔍 Cerca'),
-                      Tab(text: '✏️ Manuale'),
+                      Tab(text: 'Cerca'),
+                      Tab(text: 'Manuale'),
                     ],
                   ),
                 ),
@@ -780,8 +782,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                                     mainAxisAlignment:
                                         MainAxisAlignment.center,
                                     children: [
-                                      const Text('🔍',
-                                          style: TextStyle(fontSize: 48)),
+                                      const AppIcon(AppIcons.cerca, size: 48),
                                       const SizedBox(height: 12),
                                       Text(
                                         _searchController.text.isEmpty
@@ -834,10 +835,8 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                                             borderRadius:
                                                 BorderRadius.circular(12),
                                           ),
-                                          child: const Center(
-                                            child: Text('🥗',
-                                                style: TextStyle(
-                                                    fontSize: 20)),
+                                          child: Center(
+                                            child: AppIcon(AppIcons.ingredienti, size: 20),
                                           ),
                                         ),
                                         const SizedBox(width: 12),
@@ -1038,7 +1037,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                                   Row(
                                     children: [
                                       _NutrientChip(
-                                        emoji: '🔥',
+                                        icon: AppIcons.calorie,
                                         label: 'Kcal',
                                         value: _fetchedNutrients!
                                             .calories
@@ -1047,7 +1046,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                                         color: AppColors.caloriesColor,
                                       ),
                                       _NutrientChip(
-                                        emoji: '💪',
+                                        icon: AppIcons.proteine,
                                         label: 'Prot',
                                         value: _fetchedNutrients!
                                             .proteins
@@ -1055,14 +1054,14 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                                         color: AppColors.proteinsColor,
                                       ),
                                       _NutrientChip(
-                                        emoji: '⚡',
+                                        icon: AppIcons.carboidrati,
                                         label: 'Carbo',
                                         value: _fetchedNutrients!.carbs
                                             .toStringAsFixed(1),
                                         color: AppColors.carbsColor,
                                       ),
                                       _NutrientChip(
-                                        emoji: '🫧',
+                                        icon: AppIcons.grassi,
                                         label: 'Grassi',
                                         value: _fetchedNutrients!.fats
                                             .toStringAsFixed(1),
@@ -1089,7 +1088,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                               _nameController.text.length >= 3) ...[
                             const SizedBox(height: 8),
                             const Text(
-                              'Premi ✨ per cercare i valori nutrizionali',
+                              'Premi AI per cercare i valori nutrizionali',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 11,
@@ -1340,13 +1339,13 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
 }
 
 class _NutrientChip extends StatelessWidget {
-  final String emoji;
+  final String icon;
   final String label;
   final String value;
   final Color color;
 
   const _NutrientChip({
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.value,
     required this.color,
@@ -1364,7 +1363,7 @@ class _NutrientChip extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 14)),
+            AppIcon(icon, size: 14),
             Text(
               value,
               style: TextStyle(

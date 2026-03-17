@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/constants/app_icons.dart';
+import '../../../core/widgets/app_icon.dart';
 import '../../../data/models/food_item.dart';
 import '../../../data/services/expiry_database.dart';
 import '../../../providers/pantry_provider.dart';
@@ -117,11 +119,8 @@ class _AddFoodSearchTabState extends ConsumerState<AddFoodSearchTab> {
                                 color: AppColors.pantryColor.withOpacity(0.12),
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: const Center(
-                                child: Text(
-                                  '🥗',
-                                  style: TextStyle(fontSize: 24),
-                                ),
+                              child: Center(
+                                child: AppIcon(AppIcons.ingredienti, size: 24, color: AppColors.pantryColor),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -157,25 +156,25 @@ class _AddFoodSearchTabState extends ConsumerState<AddFoodSearchTab> {
                         Row(
                           children: [
                             NutrientChip(
-                              emoji: '🔥',
+                              icon: AppIcons.calorie,
                               label: 'Kcal',
                               value: item.nutrients.calories.toInt().toString(),
                               color: AppColors.caloriesColor,
                             ),
                             NutrientChip(
-                              emoji: '💪',
+                              icon: AppIcons.proteine,
                               label: 'Prot',
                               value: item.nutrients.proteins.toStringAsFixed(1),
                               color: AppColors.proteinsColor,
                             ),
                             NutrientChip(
-                              emoji: '⚡',
+                              icon: AppIcons.carboidrati,
                               label: 'Carbo',
                               value: item.nutrients.carbs.toStringAsFixed(1),
                               color: AppColors.carbsColor,
                             ),
                             NutrientChip(
-                              emoji: '🫧',
+                              icon: AppIcons.grassi,
                               label: 'Grassi',
                               value: item.nutrients.fats.toStringAsFixed(1),
                               color: AppColors.fatsColor,
@@ -356,13 +355,13 @@ class _AddFoodSearchTabState extends ConsumerState<AddFoodSearchTab> {
                           ),
                           child: Row(
                             children: [
-                              const Text('⏱', style: TextStyle(fontSize: 16)),
+                              const Icon(Icons.timer_outlined, size: 16, color: AppColors.textSecondary),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   customExpiry != null
-                                      ? '📅 Personalizzata: ${formatDate(customExpiry!)}'
-                                      : '⏱ Automatica: ${formatDate(autoExpiry)} ($daysLeft giorni)',
+                                      ? 'Personalizzata: ${formatDate(customExpiry!)}'
+                                      : 'Automatica: ${formatDate(autoExpiry)} ($daysLeft giorni)',
                                   style: const TextStyle(
                                     fontFamily: 'Poppins',
                                     fontSize: 11,
@@ -555,7 +554,7 @@ class _AddFoodSearchTabState extends ConsumerState<AddFoodSearchTab> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('🔍', style: TextStyle(fontSize: 48)),
+                      AppIcon(AppIcons.cerca, size: 48, color: AppColors.textDisabled),
                       const SizedBox(height: 12),
                       Text(
                         _searchController.text.isEmpty
@@ -603,8 +602,8 @@ class _AddFoodSearchTabState extends ConsumerState<AddFoodSearchTab> {
                             color: AppColors.pantryColorSurface,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Center(
-                            child: Text('🥗', style: TextStyle(fontSize: 20)),
+                          child: Center(
+                            child: AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.pantryColor),
                           ),
                         ),
                         const SizedBox(width: 12),

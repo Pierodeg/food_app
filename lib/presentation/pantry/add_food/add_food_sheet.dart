@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/constants/app_icons.dart';
+import '../../../core/widgets/app_icon.dart';
 import '../../../data/models/food_item.dart';
 import '../../../data/services/expiry_database.dart';
 import '../../../providers/pantry_provider.dart';
@@ -71,7 +73,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
           diff.inHours > 0 ? (diff.inHours / 24).ceil() : diff.inDays;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${item.name} aggiunto! Scade tra $daysLeft giorni ✅'),
+          content: Text('${item.name} aggiunto! Scade tra $daysLeft giorni'),
           backgroundColor: AppColors.pantryColor,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -119,8 +121,8 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                         gradient: AppColors.pantryGradient,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Center(
-                        child: Text('🥦', style: TextStyle(fontSize: 20)),
+                      child: Center(
+                        child: AppIcon(AppIcons.verdure, size: 20, color: Colors.white),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -195,8 +197,8 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                     ),
                     dividerColor: Colors.transparent,
                     tabs: const [
-                      Tab(text: '🔍 Cerca'),
-                      Tab(text: '✏️ Manuale'),
+                      Tab(text: 'Cerca'),
+                      Tab(text: 'Manuale'),
                     ],
                   ),
                 ),

@@ -55,6 +55,15 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/icons/categories/
+    - assets/icons/nutrition/
+    - assets/icons/nav/
+    - assets/icons/meal_types/
+    - assets/icons/actions/
+    - assets/icons/status/
+    - assets/icons/recipes/
+    - assets/icons/profile/
+    - assets/icons/general/
   fonts:
     - family: Poppins
       fonts:

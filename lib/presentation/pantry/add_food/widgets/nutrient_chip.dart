@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:food_app/core/theme/app_theme.dart';
+import 'package:food_app/core/widgets/app_icon.dart';
 
 class NutrientChip extends StatelessWidget {
-  final String emoji;
+  final String icon;
   final String label;
   final String value;
   final Color color;
 
   const NutrientChip({
     super.key,
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.value,
     required this.color,
@@ -27,7 +28,7 @@ class NutrientChip extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 14)),
+            AppIcon(icon, size: 14, color: color),
             Text(
               value,
               style: TextStyle(

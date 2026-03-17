@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/constants/app_icons.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../data/models/food_item.dart';
 import '../../data/models/meal_plan.dart';
 import '../../providers/meal_plan_provider.dart';
@@ -87,7 +89,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${food.name} aggiunto! ✅'),
+          content: Text('${food.name} aggiunto!'),
           backgroundColor: AppColors.mealPlanColor,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -132,10 +134,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
                 child: Row(
                   children: [
-                    Text(
-                      widget.mealType.emoji,
-                      style: const TextStyle(fontSize: 28),
-                    ),
+                    AppIcon(widget.mealType.icon, size: 28, color: AppColors.mealPlanColor),
                     const SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,8 +193,8 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                     ),
                     dividerColor: Colors.transparent,
                     tabs: const [
-                      Tab(text: '🥦 Dispensa'),
-                      Tab(text: '👨‍🍳 Ricette'),
+                      Tab(text: 'Dispensa'),
+                      Tab(text: 'Ricette'),
                     ],
                   ),
                 ),
@@ -210,15 +209,14 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                     pantryAsync.when(
                       data: (items) {
                         if (items.isEmpty) {
-                          return const Center(
+                          return Center(
                             child: Column(
                               mainAxisAlignment:
                                   MainAxisAlignment.center,
                               children: [
-                                Text('🥦',
-                                    style: TextStyle(fontSize: 48)),
-                                SizedBox(height: 12),
-                                Text(
+                                AppIcon(AppIcons.verdure, size: 48, color: AppColors.textDisabled),
+                                const SizedBox(height: 12),
+                                const Text(
                                   'Dispensa vuota',
                                   style: TextStyle(
                                     fontFamily: 'Poppins',
@@ -227,8 +225,8 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
-                                SizedBox(height: 6),
-                                Text(
+                                const SizedBox(height: 6),
+                                const Text(
                                   'Aggiungi alimenti alla dispensa',
                                   style: TextStyle(
                                     fontFamily: 'Poppins',
@@ -265,15 +263,14 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                     recipesAsync.when(
                       data: (recipes) {
                         if (recipes.isEmpty) {
-                          return const Center(
+                          return Center(
                             child: Column(
                               mainAxisAlignment:
                                   MainAxisAlignment.center,
                               children: [
-                                Text('👨‍🍳',
-                                    style: TextStyle(fontSize: 48)),
-                                SizedBox(height: 12),
-                                Text(
+                                AppIcon(AppIcons.chef, size: 48, color: AppColors.textDisabled),
+                                const SizedBox(height: 12),
+                                const Text(
                                   'Nessuna ricetta',
                                   style: TextStyle(
                                     fontFamily: 'Poppins',
@@ -336,10 +333,8 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                                         borderRadius:
                                             BorderRadius.circular(12),
                                       ),
-                                      child: const Center(
-                                        child: Text('👨‍🍳',
-                                            style: TextStyle(
-                                                fontSize: 20)),
+                                      child: Center(
+                                        child: AppIcon(AppIcons.chef, size: 20, color: AppColors.recipeColor),
                                       ),
                                     ),
                                     const SizedBox(width: 12),
@@ -434,8 +429,8 @@ class _FoodSelectionTileState extends State<_FoodSelectionTile> {
               color: AppColors.pantryColorSurface,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Center(
-              child: Text('🥗', style: TextStyle(fontSize: 20)),
+            child: Center(
+              child: AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.pantryColor),
             ),
           ),
           const SizedBox(width: 12),

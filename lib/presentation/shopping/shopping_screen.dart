@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/constants/app_icons.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../data/models/shopping_item.dart';
 import '../../providers/shopping_provider.dart';
 import 'add_shopping_sheet.dart';
@@ -38,14 +40,20 @@ class ShoppingScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      '🛒 Lista della Spesa',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
+                    Row(
+                      children: [
+                        AppIcon(AppIcons.carrello, size: 26, color: Colors.white),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Lista della Spesa',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                     shoppingAsync.when(
                       data: (items) {
@@ -53,7 +61,7 @@ class ShoppingScreen extends ConsumerWidget {
                             items.where((i) => !i.checked).length;
                         return Text(
                           unchecked == 0
-                              ? 'Lista completata! 🎉'
+                              ? 'Lista completata!'
                               : '$unchecked prodotti da acquistare',
                           style: const TextStyle(
                             fontFamily: 'Poppins',
@@ -80,8 +88,7 @@ class ShoppingScreen extends ConsumerWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('🛒',
-                            style: TextStyle(fontSize: 64)),
+                        AppIcon(AppIcons.carrello, size: 64, color: AppColors.textDisabled),
                         SizedBox(height: 16),
                         Text(
                           'Lista vuota!',
@@ -364,7 +371,7 @@ class _ShoppingItemCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Text(
-                  '📅 Piano',
+                  'Piano',
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 10,

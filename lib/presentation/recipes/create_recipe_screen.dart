@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:food_app/data/services/nutrition_calculator.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/constants/app_icons.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../data/models/recipe.dart';
 import '../../data/models/recipe_step.dart';
 import '../../providers/recipe_provider.dart';
@@ -100,7 +102,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Ricetta salvata! ✅'),
+          content: const Text('Ricetta salvata!'),
           backgroundColor: AppColors.recipeColor,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -162,7 +164,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Info base
-            const _SectionTitle(title: '📝 Informazioni Base'),
+            const _SectionTitle(title: 'Informazioni Base'),
             const SizedBox(height: 12),
             TextField(
               controller: _nameController,
@@ -205,7 +207,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const _SectionTitle(title: '🥗 Ingredienti'),
+                const _SectionTitle(title: 'Ingredienti'),
                 TextButton.icon(
                   onPressed: _addIngredient,
                   icon: const Icon(
@@ -227,7 +229,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
             const SizedBox(height: 8),
             if (_ingredients.isEmpty)
               const _EmptyState(
-                emoji: '🥗',
+                icon: AppIcons.ingredienti,
                 text: 'Nessun ingrediente aggiunto',
               )
             else
@@ -244,7 +246,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const _SectionTitle(title: '📋 Fasi Preparazione'),
+                const _SectionTitle(title: 'Fasi Preparazione'),
                 TextButton.icon(
                   onPressed: _addStep,
                   icon: const Icon(
@@ -265,7 +267,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
             ),
             const SizedBox(height: 8),
             if (_steps.isEmpty)
-              const _EmptyState(emoji: '📋', text: 'Nessuna fase aggiunta')
+              const _EmptyState(icon: AppIcons.passaggi, text: 'Nessuna fase aggiunta')
             else
               ..._steps.asMap().entries.map(
                 (e) => _StepTile(
@@ -280,7 +282,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
             // Tags
             const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [_SectionTitle(title: '🏷️ Tag')],
+              children: [_SectionTitle(title: 'Tag')],
             ),
             const SizedBox(height: 8),
             Row(
@@ -417,9 +419,9 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  final String emoji;
+  final String icon;
   final String text;
-  const _EmptyState({required this.emoji, required this.text});
+  const _EmptyState({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -432,7 +434,7 @@ class _EmptyState extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 32)),
+          AppIcon(icon, size: 32, color: AppColors.textDisabled),
           const SizedBox(height: 8),
           Text(
             text,
@@ -624,7 +626,7 @@ class _AddIngredientSheetState extends State<_AddIngredientSheet> {
             ),
             const SizedBox(height: 16),
             const Text(
-              '🥗 Aggiungi Ingrediente',
+              'Aggiungi Ingrediente',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 18,
@@ -776,7 +778,7 @@ class _AddStepSheetState extends State<_AddStepSheet> {
             ),
             const SizedBox(height: 16),
             const Text(
-              '📋 Aggiungi Fase',
+              'Aggiungi Fase',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 18,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_icon.dart';
+import '../../core/constants/app_icons.dart';
 import '../../data/models/food_item.dart';
 import '../../providers/pantry_provider.dart';
 import 'add_food/add_food_sheet.dart';
@@ -67,14 +69,20 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      '🥦 La tua Dispensa',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
+                    Row(
+                      children: [
+                        AppIcon(AppIcons.verdure, size: 26, color: Colors.white),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'La tua Dispensa',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                     pantryAsync.when(
                       data:
@@ -226,9 +234,10 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          _selectedCategory == '⚠️ In scadenza' ? '✅' : '🥗',
-                          style: const TextStyle(fontSize: 64),
+                        AppIcon(
+                          _selectedCategory == '⚠️ In scadenza' ? AppIcons.successo : AppIcons.ingredienti,
+                          size: 64,
+                          color: AppColors.textDisabled,
                         ),
                         const SizedBox(height: 16),
                         Text(
@@ -356,28 +365,7 @@ class _FoodItemCard extends ConsumerWidget {
     }
   }
 
-  String get _categoryEmoji {
-    switch (item.category) {
-      case 'Carne':
-        return '🥩';
-      case 'Pesce':
-        return '🐟';
-      case 'Verdure':
-        return '🥦';
-      case 'Frutta':
-        return '🍎';
-      case 'Cereali':
-        return '🌾';
-      case 'Latticini':
-        return '🥛';
-      case 'Legumi':
-        return '🫘';
-      case 'Spezie':
-        return '🌶️';
-      default:
-        return '🍽️';
-    }
-  }
+  String get _categoryIcon => AppIcons.category(item.category);
 
   // Badge scadenza
   Widget _expiryBadge() {
@@ -390,28 +378,28 @@ class _FoodItemCard extends ConsumerWidget {
         diff.inHours > 0 ? (diff.inHours / 24).ceil() : diff.inDays;
 
     Color color;
-    String emoji;
+    String iconPath;
     String label;
 
     if (daysLeft < 0) {
       color = AppColors.error;
-      emoji = '🔴';
+      iconPath = AppIcons.scaduto;
       label = 'Scaduto';
     } else if (daysLeft == 0) {
       color = AppColors.error;
-      emoji = '🔴';
+      iconPath = AppIcons.scaduto;
       label = 'Scade oggi';
     } else if (daysLeft <= 3) {
       color = const Color(0xFFE17055);
-      emoji = '🟠';
+      iconPath = AppIcons.inScadenzaPresto;
       label = '$daysLeft giorni';
     } else if (daysLeft <= 7) {
       color = const Color(0xFFFDCB6E);
-      emoji = '🟡';
+      iconPath = AppIcons.inScadenza;
       label = '$daysLeft giorni';
     } else {
       color = AppColors.pantryColor;
-      emoji = '🟢';
+      iconPath = AppIcons.fresco;
       label = '$daysLeft giorni';
     }
 
@@ -425,7 +413,7 @@ class _FoodItemCard extends ConsumerWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 9)),
+          AppIcon(iconPath, size: 12, color: color),
           const SizedBox(width: 3),
           Text(
             label,
@@ -482,10 +470,7 @@ class _FoodItemCard extends ConsumerWidget {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      Text(
-                        _categoryEmoji,
-                        style: const TextStyle(fontSize: 28),
-                      ),
+                      AppIcon(_categoryIcon, size: 28, color: _categoryColor),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -587,7 +572,7 @@ class _FoodItemCard extends ConsumerWidget {
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('${item.name} aggiornato! ✅'),
+                            content: Text('${item.name} aggiornato!'),
                             backgroundColor: AppColors.pantryColor,
                             behavior: SnackBarBehavior.floating,
                             shape: RoundedRectangleBorder(
@@ -664,10 +649,7 @@ class _FoodItemCard extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Center(
-                  child: Text(
-                    _categoryEmoji,
-                    style: const TextStyle(fontSize: 24),
-                  ),
+                  child: AppIcon(_categoryIcon, size: 28, color: _categoryColor),
                 ),
               ),
               const SizedBox(width: 14),
@@ -738,12 +720,12 @@ class _FoodItemCard extends ConsumerWidget {
                               color: AppColors.error.withOpacity(0.3),
                             ),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text('⚠️', style: TextStyle(fontSize: 9)),
-                              SizedBox(width: 3),
-                              Text(
+                              AppIcon(AppIcons.avviso, size: 12, color: AppColors.error),
+                              const SizedBox(width: 3),
+                              const Text(
                                 'Nutrienti mancanti',
                                 style: TextStyle(
                                   fontFamily: 'Poppins',
