@@ -54,7 +54,7 @@ class ProfileDrawer extends ConsumerWidget {
                               gradient: AppColors.profileGradient,
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: Center(
+                            child: const Center(
                               child: AppIcon(AppIcons.avatar, size: 32, color: Colors.white),
                             ),
                           ),
@@ -144,7 +144,7 @@ class ProfileDrawer extends ConsumerWidget {
                                       color: Colors.white,
                                     ),
                                   )
-                                : AppIcon(AppIcons.avatar, size: 32, color: Colors.white),
+                                : const AppIcon(AppIcons.avatar, size: 32, color: Colors.white),
                           ),
                         ),
                         const SizedBox(width: 16),

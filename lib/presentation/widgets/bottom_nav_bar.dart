@@ -137,7 +137,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                                   color: Colors.white,
                                 ),
                               )
-                            : AppIcon(AppIcons.avatar, size: 22, color: Colors.white),
+                            : const AppIcon(AppIcons.avatar, size: 22, color: Colors.white),
                       ),
                     ),
                 loading:

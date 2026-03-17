@@ -66,11 +66,11 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
+                    const Row(
                       children: [
                         AppIcon(AppIcons.navPianoPasti, size: 26, color: Colors.white),
-                        const SizedBox(width: 8),
-                        const Text(
+                        SizedBox(width: 8),
+                        Text(
                           'Piano Nutrizionale',
                           style: TextStyle(
                             fontFamily: 'Poppins',

@@ -121,7 +121,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                         gradient: AppColors.pantryGradient,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Center(
+                      child: const Center(
                         child: AppIcon(AppIcons.verdure, size: 20, color: Colors.white),
                       ),
                     ),

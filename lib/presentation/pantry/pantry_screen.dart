@@ -69,11 +69,11 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
+                    const Row(
                       children: [
                         AppIcon(AppIcons.verdure, size: 26, color: Colors.white),
-                        const SizedBox(width: 8),
-                        const Text(
+                        SizedBox(width: 8),
+                        Text(
                           'La tua Dispensa',
                           style: TextStyle(
                             fontFamily: 'Poppins',
@@ -720,12 +720,12 @@ class _FoodItemCard extends ConsumerWidget {
                               color: AppColors.error.withOpacity(0.3),
                             ),
                           ),
-                          child: Row(
+                          child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               AppIcon(AppIcons.avviso, size: 12, color: AppColors.error),
-                              const SizedBox(width: 3),
-                              const Text(
+                              SizedBox(width: 3),
+                              Text(
                                 'Nutrienti mancanti',
                                 style: TextStyle(
                                   fontFamily: 'Poppins',

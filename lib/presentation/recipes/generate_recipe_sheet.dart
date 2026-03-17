@@ -69,7 +69,7 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                     gradient: AppColors.recipeGradient,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Center(
+                  child: const Center(
                     child: AppIcon(AppIcons.ai, size: 22, color: Colors.white),
                   ),
                 ),

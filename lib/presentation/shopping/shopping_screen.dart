@@ -40,11 +40,11 @@ class ShoppingScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
+                    const Row(
                       children: [
                         AppIcon(AppIcons.carrello, size: 26, color: Colors.white),
-                        const SizedBox(width: 8),
-                        const Text(
+                        SizedBox(width: 8),
+                        Text(
                           'Lista della Spesa',
                           style: TextStyle(
                             fontFamily: 'Poppins',

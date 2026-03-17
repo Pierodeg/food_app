@@ -127,7 +127,7 @@ class _AddShoppingSheetState extends ConsumerState<_AddShoppingSheet> {
                     gradient: AppColors.shoppingGradient,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Center(
+                  child: const Center(
                     child: AppIcon(AppIcons.carrello, size: 20, color: Colors.white),
                   ),
                 ),

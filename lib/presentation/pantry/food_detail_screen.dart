@@ -605,11 +605,11 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          const Row(
                             children: [
                               AppIcon(AppIcons.ai, size: 20, color: AppColors.textPrimary),
-                              const SizedBox(width: 8),
-                              const Text(
+                              SizedBox(width: 8),
+                              Text(
                                 'Si abbina bene con',
                                 style: TextStyle(
                                   fontFamily: 'Poppins',

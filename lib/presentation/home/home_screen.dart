@@ -75,12 +75,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          AppIcon(AppIcons.saluto, size: 22, color: Colors.white),
+                          const AppIcon(AppIcons.saluto, size: 22, color: Colors.white),
                         ],
                       ),
-                      loading: () => Row(
+                      loading: () => const Row(
                         children: [
-                          const Text(
+                          Text(
                             'Ciao!',
                             style: TextStyle(
                               fontFamily: 'Poppins',
@@ -89,7 +89,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               color: Colors.white,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           AppIcon(AppIcons.saluto, size: 22, color: Colors.white),
                         ],
                       ),
@@ -203,7 +203,7 @@ class _EmptyGoalsCard extends StatelessWidget {
                 color: AppColors.homeColorSurface,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Center(
+              child: const Center(
                 child: AppIcon(AppIcons.obiettivo, size: 22, color: AppColors.homeColor),
               ),
             ),
@@ -268,11 +268,11 @@ class _GoalProgressCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
+              const Row(
                 children: [
                   AppIcon(AppIcons.obiettivo, size: 18, color: AppColors.textPrimary),
-                  const SizedBox(width: 6),
-                  const Text(
+                  SizedBox(width: 6),
+                  Text(
                     'Obiettivi Giornalieri',
                     style: TextStyle(
                       fontFamily: 'Poppins',
@@ -443,7 +443,7 @@ class _ExpiringCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  AppIcon(AppIcons.avviso, size: 16, color: AppColors.error),
+                  const AppIcon(AppIcons.avviso, size: 16, color: AppColors.error),
                   const SizedBox(width: 8),
                   Text(
                     '${expiring.length} aliment${expiring.length == 1 ? 'o' : 'i'} in scadenza',
@@ -579,7 +579,7 @@ class _RecipesBannerCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              AppIcon(AppIcons.piatto, size: 32, color: Colors.white),
+              const AppIcon(AppIcons.piatto, size: 32, color: Colors.white),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -718,11 +718,11 @@ class _EditGoalsSheetState extends ConsumerState<_EditGoalsSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            Row(
+            const Row(
               children: [
                 AppIcon(AppIcons.obiettivo, size: 22, color: AppColors.textPrimary),
-                const SizedBox(width: 8),
-                const Text(
+                SizedBox(width: 8),
+                Text(
                   'Modifica Obiettivi',
                   style: TextStyle(
                     fontFamily: 'Poppins',

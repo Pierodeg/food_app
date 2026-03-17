@@ -71,12 +71,12 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                           color: Colors.white.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Row(
+                        child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             AppIcon(AppIcons.ai, size: 11, color: Colors.white),
-                            const SizedBox(width: 4),
-                            const Text(
+                            SizedBox(width: 4),
+                            Text(
                               'Generata da AI',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
@@ -185,11 +185,11 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                   ],
 
                   // Ingredienti
-                  Row(
+                  const Row(
                     children: [
                       AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.recipeColor),
-                      const SizedBox(width: 8),
-                      const Text(
+                      SizedBox(width: 8),
+                      Text(
                         'Ingredienti',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -287,11 +287,11 @@ class AiRecipePreviewScreen extends ConsumerWidget {
 
                   // Steps
                   if (recipe.steps.isNotEmpty) ...[
-                    Row(
+                    const Row(
                       children: [
                         AppIcon(AppIcons.passaggi, size: 20, color: AppColors.recipeColor),
-                        const SizedBox(width: 8),
-                        const Text(
+                        SizedBox(width: 8),
+                        Text(
                           'Preparazione',
                           style: TextStyle(
                             fontFamily: 'Poppins',

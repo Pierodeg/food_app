@@ -48,7 +48,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 40),
-                      AppIcon(AppIcons.chef, size: 64, color: Colors.white),
+                      const AppIcon(AppIcons.chef, size: 64, color: Colors.white),
                       Text(
                         recipe.name,
                         style: const TextStyle(
@@ -123,11 +123,11 @@ class RecipeDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 20),
 
                   // Ingredienti
-                  Row(
+                  const Row(
                     children: [
                       AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.recipeColor),
-                      const SizedBox(width: 8),
-                      const Text(
+                      SizedBox(width: 8),
+                      Text(
                         'Ingredienti',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -182,11 +182,11 @@ class RecipeDetailScreen extends ConsumerWidget {
 
                   // Fasi preparazione
                   if (recipe.steps.isNotEmpty) ...[
-                    Row(
+                    const Row(
                       children: [
                         AppIcon(AppIcons.passaggi, size: 20, color: AppColors.recipeColor),
-                        const SizedBox(width: 8),
-                        const Text(
+                        SizedBox(width: 8),
+                        Text(
                           'Preparazione',
                           style: TextStyle(
                             fontFamily: 'Poppins',

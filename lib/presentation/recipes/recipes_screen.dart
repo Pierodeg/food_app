@@ -48,11 +48,11 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
+                    const Row(
                       children: [
                         AppIcon(AppIcons.chef, size: 26, color: Colors.white),
-                        const SizedBox(width: 8),
-                        const Text(
+                        SizedBox(width: 8),
+                        Text(
                           'Le tue Ricette',
                           style: TextStyle(
                             fontFamily: 'Poppins',
@@ -121,7 +121,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        AppIcon(AppIcons.chef, size: 64, color: AppColors.textDisabled),
+                        const AppIcon(AppIcons.chef, size: 64, color: AppColors.textDisabled),
                         const SizedBox(height: 16),
                         Text(
                           recipes.isEmpty
@@ -264,7 +264,7 @@ class _SpeedDialFabState extends State<_SpeedDialFab>
                 },
                 backgroundColor: AppColors.mealPlanColor,
                 elevation: 4,
-                icon: AppIcon(AppIcons.ai, size: 18, color: Colors.white),
+                icon: const AppIcon(AppIcons.ai, size: 18, color: Colors.white),
                 label: const Text(
                   'Genera con AI',
                   style: TextStyle(
@@ -388,7 +388,7 @@ class _RecipeCard extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    AppIcon(AppIcons.chef, size: 32, color: Colors.white70),
+                    const AppIcon(AppIcons.chef, size: 32, color: Colors.white70),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

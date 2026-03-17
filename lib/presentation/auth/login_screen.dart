@@ -149,12 +149,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Titolo sezione
-                    Text(
+                    const Text(
                       'Bentornato 👋',
                       style: AppTextStyles.displayMedium,
                     ),
                     const SizedBox(height: AppSizes.paddingXS),
-                    Text(
+                    const Text(
                       'Accedi per continuare',
                       style: AppTextStyles.bodyMedium,
                     ),
@@ -219,18 +219,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: AppSizes.paddingM),
 
                     // Divisore
-                    Row(
+                    const Row(
                       children: [
-                        const Expanded(child: Divider()),
+                        Expanded(child: Divider()),
                         Padding(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                               horizontal: AppSizes.paddingM),
                           child: Text(
                             'oppure',
                             style: AppTextStyles.bodySmall,
                           ),
                         ),
-                        const Expanded(child: Divider()),
+                        Expanded(child: Divider()),
                       ],
                     ),
                     const SizedBox(height: AppSizes.paddingM),
@@ -265,7 +265,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        const Text(
                           'Non hai un account? ',
                           style: AppTextStyles.bodyMedium,
                         ),

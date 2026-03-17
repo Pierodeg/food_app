@@ -209,14 +209,14 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                     pantryAsync.when(
                       data: (items) {
                         if (items.isEmpty) {
-                          return Center(
+                          return const Center(
                             child: Column(
                               mainAxisAlignment:
                                   MainAxisAlignment.center,
                               children: [
                                 AppIcon(AppIcons.verdure, size: 48, color: AppColors.textDisabled),
-                                const SizedBox(height: 12),
-                                const Text(
+                                SizedBox(height: 12),
+                                Text(
                                   'Dispensa vuota',
                                   style: TextStyle(
                                     fontFamily: 'Poppins',
@@ -225,8 +225,8 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
-                                const SizedBox(height: 6),
-                                const Text(
+                                SizedBox(height: 6),
+                                Text(
                                   'Aggiungi alimenti alla dispensa',
                                   style: TextStyle(
                                     fontFamily: 'Poppins',
@@ -263,14 +263,14 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                     recipesAsync.when(
                       data: (recipes) {
                         if (recipes.isEmpty) {
-                          return Center(
+                          return const Center(
                             child: Column(
                               mainAxisAlignment:
                                   MainAxisAlignment.center,
                               children: [
                                 AppIcon(AppIcons.chef, size: 48, color: AppColors.textDisabled),
-                                const SizedBox(height: 12),
-                                const Text(
+                                SizedBox(height: 12),
+                                Text(
                                   'Nessuna ricetta',
                                   style: TextStyle(
                                     fontFamily: 'Poppins',
@@ -333,7 +333,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                                         borderRadius:
                                             BorderRadius.circular(12),
                                       ),
-                                      child: Center(
+                                      child: const Center(
                                         child: AppIcon(AppIcons.chef, size: 20, color: AppColors.recipeColor),
                                       ),
                                     ),
@@ -429,7 +429,7 @@ class _FoodSelectionTileState extends State<_FoodSelectionTile> {
               color: AppColors.pantryColorSurface,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Center(
+            child: const Center(
               child: AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.pantryColor),
             ),
           ),

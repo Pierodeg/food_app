@@ -67,7 +67,7 @@ class NutritionStatsCard extends StatelessWidget {
                 gradient: AppColors.pantryGradient,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Center(
+              child: const Center(
                 child: AppIcon(AppIcons.calorie, size: 24, color: Colors.white),
               ),
             ),
@@ -136,7 +136,7 @@ class NutritionStatsCard extends StatelessWidget {
                     gradient: AppColors.pantryGradient,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Center(
+                  child: const Center(
                     child: AppIcon(AppIcons.calorie, size: 20, color: Colors.white),
                   ),
                 ),
@@ -157,7 +157,7 @@ class NutritionStatsCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Row(
                 children: [
-                  AppIcon(AppIcons.calorie, size: 14, color: AppColors.caloriesColor),
+                  const AppIcon(AppIcons.calorie, size: 14, color: AppColors.caloriesColor),
                   const SizedBox(width: 4),
                   Text(
                     '${_totalCalories.toInt()} kcal totali',
