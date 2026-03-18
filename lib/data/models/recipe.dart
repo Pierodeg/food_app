@@ -34,15 +34,17 @@ class Recipe {
       prepTime: map['prepTime'] ?? 0,
       servings: map['servings'] ?? 1,
       ingredients: (map['ingredients'] as List<dynamic>? ?? [])
-          .map((i) => RecipeIngredient.fromMap(i))
+          .map((i) => RecipeIngredient.fromMap(
+              (i as Map).cast<String, dynamic>()))
           .toList(),
       steps: (map['steps'] as List<dynamic>? ?? [])
-          .map((s) => RecipeStep.fromMap(s))
+          .map((s) => RecipeStep.fromMap((s as Map).cast<String, dynamic>()))
           .toList()
         ..sort((a, b) => a.order.compareTo(b.order)),
-      totalNutrients: Nutrients.fromMap(map['totalNutrients'] ?? {}),
+      totalNutrients: Nutrients.fromMap(
+          (map['totalNutrients'] as Map?)?.cast<String, dynamic>() ?? {}),
       tags: List<String>.from(map['tags'] ?? []),
-      createdAt: map['createdAt']?.toDate() ?? DateTime.now(),
+      createdAt: _parseDate(map['createdAt']),
     );
   }
 
@@ -56,8 +58,15 @@ class Recipe {
       'steps': steps.map((s) => s.toMap()).toList(),
       'totalNutrients': totalNutrients.toMap(),
       'tags': tags,
-      'createdAt': createdAt,
+      'createdAt': createdAt.toIso8601String(),
     };
+  }
+
+  static DateTime _parseDate(dynamic v) {
+    if (v == null) return DateTime.now();
+    if (v is DateTime) return v;
+    if (v is String) return DateTime.tryParse(v) ?? DateTime.now();
+    return DateTime.now();
   }
 }
 

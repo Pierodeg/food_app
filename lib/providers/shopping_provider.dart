@@ -2,15 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/models/food_item.dart';
 import '../data/models/shopping_item.dart';
 import '../data/repositories/shopping_repository.dart';
+import '../data/services/inran_database.dart';
 import 'auth_provider.dart';
 import 'pantry_provider.dart';
 
-// Provider del ShoppingRepository
+// Provider del ShoppingRepository (Hive)
 final shoppingRepositoryProvider = Provider<ShoppingRepository>((ref) {
-  return ShoppingRepository(
-    ref.watch(firebaseServiceProvider),
-    ref.watch(pantryRepositoryProvider),
-  );
+  final userId = ref.watch(authStateProvider).valueOrNull?.uid;
+  if (userId == null || userId.isEmpty) {
+    return ShoppingRepository('__invalid__', ref.watch(pantryRepositoryProvider));
+  }
+  ref.watch(userHiveBoxesProvider);
+  return ShoppingRepository(userId, ref.watch(pantryRepositoryProvider));
 });
 
 // Stream provider lista spesa in tempo reale
@@ -31,11 +34,11 @@ class ShoppingActions {
 
   Future<void> addItem(ShoppingItem item) => _repository.addItem(item);
 
-  // Spunta articolo e aggiunge alla dispensa
-  Future<void> checkItem(ShoppingItem item) => _repository.checkItem(
-        item,
-        Nutrients(calories: 0, proteins: 0, carbs: 0, fats: 0, fiber: 0),
-      );
+  Future<void> checkItem(ShoppingItem item) async {
+    final nutrients = InranDatabase.getNutrients(item.name) ??
+        Nutrients(calories: 0, proteins: 0, carbs: 0, fats: 0, fiber: 0);
+    return _repository.checkItem(item, nutrients);
+  }
 
   Future<void> deleteItem(String id) => _repository.deleteItem(id);
   Future<void> clearChecked() => _repository.clearChecked();

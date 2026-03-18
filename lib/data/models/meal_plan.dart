@@ -15,15 +15,15 @@ class MealPlan {
   });
 
   factory MealPlan.fromMap(Map<String, dynamic> map, String id) {
-    final daysMap = map['days'] as Map<String, dynamic>? ?? {};
+    final daysMap = map['days'] as Map? ?? {};
     return MealPlan(
       id: id,
-      weekStart: map['weekStart']?.toDate() ?? DateTime.now(),
-      weekEnd: map['weekEnd']?.toDate() ?? DateTime.now(),
+      weekStart: _parseDate(map['weekStart']),
+      weekEnd: _parseDate(map['weekEnd']),
       days: daysMap.map(
         (key, value) => MapEntry(
-          key,
-          DayPlan.fromMap(value as Map<String, dynamic>),
+          key.toString(),
+          DayPlan.fromMap((value as Map).cast<String, dynamic>()),
         ),
       ),
     );
@@ -31,8 +31,8 @@ class MealPlan {
 
   Map<String, dynamic> toMap() {
     return {
-      'weekStart': weekStart,
-      'weekEnd': weekEnd,
+      'weekStart': weekStart.toIso8601String(),
+      'weekEnd': weekEnd.toIso8601String(),
       'days': days.map((key, value) => MapEntry(key, value.toMap())),
     };
   }
@@ -48,6 +48,13 @@ class MealPlan {
     final diff = date.difference(startOfYear).inDays;
     return ((diff + startOfYear.weekday - 1) / 7).ceil();
   }
+
+  static DateTime _parseDate(dynamic v) {
+    if (v == null) return DateTime.now();
+    if (v is DateTime) return v;
+    if (v is String) return DateTime.tryParse(v) ?? DateTime.now();
+    return DateTime.now();
+  }
 }
 
 class DayPlan {
@@ -58,7 +65,9 @@ class DayPlan {
   factory DayPlan.fromMap(Map<String, dynamic> map) {
     final mealsData = map['meals'] as List<dynamic>? ?? [];
     return DayPlan(
-      meals: mealsData.map((m) => Meal.fromMap(m)).toList(),
+      meals: mealsData
+          .map((m) => Meal.fromMap((m as Map).cast<String, dynamic>()))
+          .toList(),
     );
   }
 
@@ -104,7 +113,7 @@ class Meal {
       id: map['id'] ?? '',
       type: MealType.fromString(map['type'] ?? 'lunch'),
       items: (map['items'] as List<dynamic>? ?? [])
-          .map((i) => MealItem.fromMap(i))
+          .map((i) => MealItem.fromMap((i as Map).cast<String, dynamic>()))
           .toList(),
     );
   }
@@ -164,7 +173,8 @@ class MealItem {
       name: map['name'] ?? '',
       quantity: (map['quantity'] ?? 0).toDouble(),
       unit: map['unit'] ?? 'g',
-      nutrients: Nutrients.fromMap(map['nutrients'] ?? {}),
+      nutrients: Nutrients.fromMap(
+          (map['nutrients'] as Map?)?.cast<String, dynamic>() ?? {}),
       foodId: map['foodId'],
       recipeId: map['recipeId'],
     );
@@ -189,7 +199,8 @@ enum MealType {
   breakfast('breakfast', 'Colazione', AppIcons.colazione),
   morningSnack('morning_snack', 'Spuntino mattina', AppIcons.spuntinoMattina),
   lunch('lunch', 'Pranzo', AppIcons.pranzo),
-  afternoonSnack('afternoon_snack', 'Spuntino pomeriggio', AppIcons.spuntinoPomeriggio),
+  afternoonSnack(
+      'afternoon_snack', 'Spuntino pomeriggio', AppIcons.spuntinoPomeriggio),
   dinner('dinner', 'Cena', AppIcons.cena);
 
   final String value;

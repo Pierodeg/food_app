@@ -1,49 +1,58 @@
+import 'dart:convert';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
 import '../models/recipe.dart';
-import '../services/firebase_service.dart';
 
 class RecipeRepository {
-  final FirebaseService _firebaseService;
+  final String _userId;
   final _uuid = const Uuid();
 
-  RecipeRepository(this._firebaseService);
+  RecipeRepository(this._userId);
 
-  // Stream ricette in tempo reale
-  Stream<List<Recipe>> watchRecipes() {
-    return _firebaseService
-        .userCollection('recipes')
-        .orderBy('createdAt', descending: true)
-        .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => Recipe.fromMap(
-                  doc.data() as Map<String, dynamic>,
-                  doc.id,
-                ))
-            .toList());
+  Box<String> get _box => Hive.box<String>('recipes_$_userId');
+
+  List<Recipe> _getItems() {
+    return _box.keys
+        .map((key) {
+          final json = _box.get(key as String);
+          if (json == null) return null;
+          final map = jsonDecode(json) as Map<String, dynamic>;
+          return Recipe.fromMap(map, key);
+        })
+        .whereType<Recipe>()
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
-  // Aggiungi ricetta
+  Stream<List<Recipe>> watchRecipes() async* {
+    yield _getItems();
+    await for (final _ in _box.watch()) {
+      yield _getItems();
+    }
+  }
+
   Future<void> addRecipe(Recipe recipe) async {
     final id = _uuid.v4();
-    await _firebaseService
-        .userCollection('recipes')
-        .doc(id)
-        .set(recipe.toMap());
+    final newRecipe = Recipe(
+      id: id,
+      name: recipe.name,
+      description: recipe.description,
+      prepTime: recipe.prepTime,
+      servings: recipe.servings,
+      ingredients: recipe.ingredients,
+      steps: recipe.steps,
+      totalNutrients: recipe.totalNutrients,
+      tags: recipe.tags,
+      createdAt: recipe.createdAt,
+    );
+    await _box.put(id, jsonEncode(newRecipe.toMap()));
   }
 
-  // Aggiorna ricetta
   Future<void> updateRecipe(Recipe recipe) async {
-    await _firebaseService
-        .userCollection('recipes')
-        .doc(recipe.id)
-        .update(recipe.toMap());
+    await _box.put(recipe.id, jsonEncode(recipe.toMap()));
   }
 
-  // Elimina ricetta
   Future<void> deleteRecipe(String id) async {
-    await _firebaseService
-        .userCollection('recipes')
-        .doc(id)
-        .delete();
+    await _box.delete(id);
   }
 }

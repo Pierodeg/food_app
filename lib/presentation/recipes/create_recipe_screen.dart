@@ -7,7 +7,9 @@ import '../../core/constants/app_icons.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../data/models/recipe.dart';
 import '../../data/models/recipe_step.dart';
+import '../../data/services/limits_service.dart';
 import '../../providers/recipe_provider.dart';
+import '../../providers/profile_provider.dart';
 
 class CreateRecipeScreen extends ConsumerStatefulWidget {
   const CreateRecipeScreen({super.key});
@@ -75,6 +77,22 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
+      );
+      return;
+    }
+
+    // Controllo limite ricette
+    final recipes = ref.read(recipesProvider).valueOrNull ?? [];
+    final limitsService = ref.read(limitsServiceProvider);
+    final profile = ref.read(profileProvider).valueOrNull;
+    final isPremium = profile?.isPremium ?? false;
+
+    if (!limitsService.canAddRecipe(recipes.length, isPremium)) {
+      await showLimitBottomSheet(
+        context,
+        title: 'Limite ricette raggiunto',
+        description:
+            'Puoi salvare al massimo ${LimitsService.maxRecipesFree} ricette con il piano gratuito. Passa a Premium per ricette illimitate.',
       );
       return;
     }
@@ -163,7 +181,6 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Info base
             const _SectionTitle(title: 'Informazioni Base'),
             const SizedBox(height: 12),
             TextField(
@@ -203,18 +220,14 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
 
             const SizedBox(height: 24),
 
-            // Ingredienti
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const _SectionTitle(title: 'Ingredienti'),
                 TextButton.icon(
                   onPressed: _addIngredient,
-                  icon: const Icon(
-                    Icons.add,
-                    color: AppColors.recipeColor,
-                    size: 18,
-                  ),
+                  icon: const Icon(Icons.add,
+                      color: AppColors.recipeColor, size: 18),
                   label: const Text(
                     'Aggiungi',
                     style: TextStyle(
@@ -242,18 +255,14 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
 
             const SizedBox(height: 24),
 
-            // Fasi preparazione
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const _SectionTitle(title: 'Fasi Preparazione'),
                 TextButton.icon(
                   onPressed: _addStep,
-                  icon: const Icon(
-                    Icons.add,
-                    color: AppColors.recipeColor,
-                    size: 18,
-                  ),
+                  icon: const Icon(Icons.add,
+                      color: AppColors.recipeColor, size: 18),
                   label: const Text(
                     'Aggiungi',
                     style: TextStyle(
@@ -267,7 +276,9 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
             ),
             const SizedBox(height: 8),
             if (_steps.isEmpty)
-              const _EmptyState(icon: AppIcons.passaggi, text: 'Nessuna fase aggiunta')
+              const _EmptyState(
+                  icon: AppIcons.passaggi,
+                  text: 'Nessuna fase aggiunta')
             else
               ..._steps.asMap().entries.map(
                 (e) => _StepTile(
@@ -279,7 +290,6 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
 
             const SizedBox(height: 24),
 
-            // Tags
             const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [_SectionTitle(title: 'Tag')],
@@ -326,32 +336,30 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
             if (_tags.isNotEmpty)
               Wrap(
                 spacing: 8,
-                children:
-                    _tags
-                        .asMap()
-                        .entries
-                        .map(
-                          (e) => Chip(
-                            label: Text(
-                              e.value,
-                              style: const TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 12,
-                                color: Colors.white,
-                              ),
-                            ),
-                            backgroundColor: AppColors.recipeColor,
-                            deleteIconColor: Colors.white,
-                            onDeleted:
-                                () => setState(() => _tags.removeAt(e.key)),
+                children: _tags
+                    .asMap()
+                    .entries
+                    .map(
+                      (e) => Chip(
+                        label: Text(
+                          e.value,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 12,
+                            color: Colors.white,
                           ),
-                        )
-                        .toList(),
+                        ),
+                        backgroundColor: AppColors.recipeColor,
+                        deleteIconColor: Colors.white,
+                        onDeleted:
+                            () => setState(() => _tags.removeAt(e.key)),
+                      ),
+                    )
+                    .toList(),
               ),
 
             const SizedBox(height: 40),
 
-            // Bottone salva
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -394,12 +402,12 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
         borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide.none,
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     );
   }
 }
 
-// Widget helper
 class _SectionTitle extends StatelessWidget {
   final String title;
   const _SectionTitle({required this.title});
@@ -492,11 +500,8 @@ class _IngredientTile extends StatelessWidget {
           const SizedBox(width: 8),
           GestureDetector(
             onTap: onDelete,
-            child: const Icon(
-              Icons.close,
-              size: 18,
-              color: AppColors.textDisabled,
-            ),
+            child: const Icon(Icons.close,
+                size: 18, color: AppColors.textDisabled),
           ),
         ],
       ),
@@ -571,11 +576,8 @@ class _StepTile extends StatelessWidget {
           ),
           GestureDetector(
             onTap: onDelete,
-            child: const Icon(
-              Icons.close,
-              size: 18,
-              color: AppColors.textDisabled,
-            ),
+            child: const Icon(Icons.close,
+                size: 18, color: AppColors.textDisabled),
           ),
         ],
       ),
@@ -583,7 +585,8 @@ class _StepTile extends StatelessWidget {
   }
 }
 
-// Bottom sheet aggiungi ingrediente
+// ── Sheet aggiungi ingrediente ─────────────────────────────────────────────────
+
 class _AddIngredientSheet extends StatefulWidget {
   final Function(RecipeIngredient) onAdd;
   const _AddIngredientSheet({required this.onAdd});
@@ -681,13 +684,10 @@ class _AddIngredientSheetState extends State<_AddIngredientSheet> {
                         fontFamily: 'Poppins',
                         color: AppColors.textPrimary,
                       ),
-                      items:
-                          _units
-                              .map(
-                                (u) =>
-                                    DropdownMenuItem(value: u, child: Text(u)),
-                              )
-                              .toList(),
+                      items: _units
+                          .map((u) =>
+                              DropdownMenuItem(value: u, child: Text(u)))
+                          .toList(),
                       onChanged: (v) => setState(() => _unit = v!),
                     ),
                   ),
@@ -703,7 +703,8 @@ class _AddIngredientSheetState extends State<_AddIngredientSheet> {
                   widget.onAdd(
                     RecipeIngredient(
                       foodName: _nameController.text.trim(),
-                      quantity: double.tryParse(_quantityController.text) ?? 0,
+                      quantity:
+                          double.tryParse(_quantityController.text) ?? 0,
                       unit: _unit,
                     ),
                   );
@@ -733,7 +734,8 @@ class _AddIngredientSheetState extends State<_AddIngredientSheet> {
   }
 }
 
-// Bottom sheet aggiungi step
+// ── Sheet aggiungi step ────────────────────────────────────────────────────────
+
 class _AddStepSheet extends StatefulWidget {
   final int order;
   final Function(RecipeStep) onAdd;
@@ -849,15 +851,12 @@ class _AddStepSheetState extends State<_AddStepSheet> {
                         color: AppColors.textPrimary,
                         fontSize: 13,
                       ),
-                      items:
-                          StepType.values
-                              .map(
-                                (t) => DropdownMenuItem(
-                                  value: t,
-                                  child: Text(t.label),
-                                ),
-                              )
-                              .toList(),
+                      items: StepType.values
+                          .map((t) => DropdownMenuItem(
+                                value: t,
+                                child: Text(t.label),
+                              ))
+                          .toList(),
                       onChanged: (v) => setState(() => _selectedType = v!),
                     ),
                   ),

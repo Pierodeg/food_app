@@ -1,56 +1,53 @@
+import 'dart:convert';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../models/user_profile.dart';
-import '../services/firebase_service.dart';
 
 class ProfileRepository {
-  final FirebaseService _firebaseService;
+  final String _userId;
+  static const String _profileKey = 'data';
 
-  ProfileRepository(this._firebaseService);
+  ProfileRepository(this._userId);
 
-  // Stream profilo utente in tempo reale
-  Stream<UserProfile?> watchProfile() {
-    return _firebaseService
-        .userCollection('profile')
-        .doc('data')
-        .snapshots()
-        .map((doc) {
-      if (!doc.exists) return null;
-      return UserProfile.fromMap(
-        doc.data() as Map<String, dynamic>,
-        doc.id,
-      );
-    });
+  Box<String> get _box => Hive.box<String>('profile_$_userId');
+
+  Stream<UserProfile?> watchProfile() async* {
+    yield _readProfile();
+    await for (final event in _box.watch(key: _profileKey)) {
+      final value = event.value as String?;
+      if (value == null) {
+        yield null;
+      } else {
+        final map = jsonDecode(value) as Map<String, dynamic>;
+        yield UserProfile.fromMap(map, _profileKey);
+      }
+    }
   }
 
-  // Crea profilo
+  UserProfile? _readProfile() {
+    final json = _box.get(_profileKey);
+    if (json == null) return null;
+    final map = jsonDecode(json) as Map<String, dynamic>;
+    return UserProfile.fromMap(map, _profileKey);
+  }
+
   Future<void> createProfile(UserProfile profile) async {
-    await _firebaseService
-        .userCollection('profile')
-        .doc('data')
-        .set(profile.toMap());
+    await _box.put(_profileKey, jsonEncode(profile.toMap()));
   }
 
-  // Aggiorna profilo
   Future<void> updateProfile(UserProfile profile) async {
-    await _firebaseService
-        .userCollection('profile')
-        .doc('data')
-        .update(profile.toMap());
+    await _box.put(_profileKey, jsonEncode(profile.toMap()));
   }
 
-  // Aggiorna obiettivi
   Future<void> updateGoals(NutritionalGoals goals) async {
-    await _firebaseService
-        .userCollection('profile')
-        .doc('data')
-        .update({'goals': goals.toMap()});
+    final existing = _readProfile();
+    if (existing == null) return;
+    final updated = existing.copyWith(goals: goals);
+    await _box.put(_profileKey, jsonEncode(updated.toMap()));
   }
 
-  // Controlla se esiste
+  Future<UserProfile?> getProfile() async => _readProfile();
+
   Future<bool> profileExists() async {
-    final doc = await _firebaseService
-        .userCollection('profile')
-        .doc('data')
-        .get();
-    return doc.exists;
+    return _box.containsKey(_profileKey);
   }
 }

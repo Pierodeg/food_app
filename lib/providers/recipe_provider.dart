@@ -4,9 +4,12 @@ import '../data/models/recipe.dart';
 import '../data/repositories/recipe_repository.dart';
 import 'auth_provider.dart';
 
-// Provider del RecipeRepository
+// Provider del RecipeRepository (Hive)
 final recipeRepositoryProvider = Provider<RecipeRepository>((ref) {
-  return RecipeRepository(ref.watch(firebaseServiceProvider));
+  final userId = ref.watch(authStateProvider).valueOrNull?.uid;
+  if (userId == null || userId.isEmpty) return RecipeRepository('__invalid__');
+  ref.watch(userHiveBoxesProvider);
+  return RecipeRepository(userId);
 });
 
 // Stream provider lista ricette in tempo reale
@@ -29,13 +32,11 @@ class RecipeActions {
   Future<void> updateRecipe(Recipe recipe) => _repository.updateRecipe(recipe);
   Future<void> deleteRecipe(String id) => _repository.deleteRecipe(id);
 
-  // Calcola valori nutrizionali totali della ricetta
   Nutrients calculateTotalNutrients(
       List<RecipeIngredient> ingredients, List<FoodItem> pantry) {
     double calories = 0, proteins = 0, carbs = 0, fats = 0, fiber = 0;
 
     for (final ingredient in ingredients) {
-      // Trova l'alimento nella dispensa
       final food = pantry.firstWhere(
         (f) => f.name.toLowerCase() == ingredient.foodName.toLowerCase(),
         orElse: () => FoodItem(
@@ -44,13 +45,12 @@ class RecipeActions {
           quantity: 0,
           unit: ingredient.unit,
           category: 'Altro',
-          nutrients: Nutrients(
-              calories: 0, proteins: 0, carbs: 0, fats: 0, fiber: 0),
+          nutrients:
+              Nutrients(calories: 0, proteins: 0, carbs: 0, fats: 0, fiber: 0),
           addedAt: DateTime.now(),
         ),
       );
 
-      // Calcola in proporzione alla quantità usata
       final ratio = ingredient.quantity / 100;
       calories += food.nutrients.calories * ratio;
       proteins += food.nutrients.proteins * ratio;

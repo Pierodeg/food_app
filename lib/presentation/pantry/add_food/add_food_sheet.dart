@@ -5,7 +5,9 @@ import '../../../core/constants/app_icons.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../data/models/food_item.dart';
 import '../../../data/services/expiry_database.dart';
+import '../../../data/services/limits_service.dart';
 import '../../../providers/pantry_provider.dart';
+import '../../../providers/profile_provider.dart';
 import '../barcode_scanner_screen.dart';
 import 'add_food_search_tab.dart';
 import 'add_food_manual_tab.dart';
@@ -35,7 +37,6 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
 
-    // Reset risultati ricerca alla riapertura
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(foodSearchProvider.notifier).reset();
     });
@@ -48,9 +49,26 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
   }
 
   Future<void> _addFood(FoodItem item) async {
+    // Controllo limite dispensa
+    final pantryItems = ref.read(pantryProvider).valueOrNull ?? [];
+    final limitsService = ref.read(limitsServiceProvider);
+    final profile = ref.read(profileProvider).valueOrNull;
+    final isPremium = profile?.isPremium ?? false;
+
+    if (!limitsService.canAddPantryItem(pantryItems.length, isPremium)) {
+      if (mounted) {
+        await showLimitBottomSheet(
+          context,
+          title: 'Limite dispensa raggiunto',
+          description:
+              'Puoi aggiungere al massimo ${LimitsService.maxPantryFree} alimenti con il piano gratuito. Passa a Premium per una dispensa illimitata.',
+        );
+      }
+      return;
+    }
+
     final expiryDate =
-        item.expiryDate ??
-        ExpiryDatabase.getExpiryDate(item.name, item.category);
+        item.expiryDate ?? ExpiryDatabase.getExpiryDate(item.name, item.category);
 
     final itemWithExpiry = FoodItem(
       id: item.id,
@@ -122,7 +140,8 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Center(
-                        child: AppIcon(AppIcons.verdure, size: 20, color: Colors.white),
+                        child: AppIcon(AppIcons.verdure,
+                            size: 20, color: Colors.white),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -150,9 +169,8 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color:
                           // ignore: deprecated_member_use
-                          AppColors.pantryColor.withOpacity(0.15),
+                          color: AppColors.pantryColor.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(

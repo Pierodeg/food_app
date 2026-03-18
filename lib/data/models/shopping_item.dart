@@ -28,7 +28,7 @@ class ShoppingItem {
       category: map['category'] ?? 'Altro',
       checked: map['checked'] ?? false,
       source: map['source'] ?? 'manual',
-      addedAt: map['addedAt']?.toDate() ?? DateTime.now(),
+      addedAt: _parseDate(map['addedAt']),
     );
   }
 
@@ -40,20 +40,36 @@ class ShoppingItem {
       'category': category,
       'checked': checked,
       'source': source,
-      'addedAt': addedAt,
+      'addedAt': addedAt.toIso8601String(),
     };
   }
 
-  ShoppingItem copyWith({bool? checked}) {
+  ShoppingItem copyWith({
+    String? id,
+    String? name,
+    double? quantity,
+    String? unit,
+    String? category,
+    bool? checked,
+    String? source,
+    DateTime? addedAt,
+  }) {
     return ShoppingItem(
-      id: id,
-      name: name,
-      quantity: quantity,
-      unit: unit,
-      category: category,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      quantity: quantity ?? this.quantity,
+      unit: unit ?? this.unit,
+      category: category ?? this.category,
       checked: checked ?? this.checked,
-      source: source,
-      addedAt: addedAt,
+      source: source ?? this.source,
+      addedAt: addedAt ?? this.addedAt,
     );
+  }
+
+  static DateTime _parseDate(dynamic v) {
+    if (v == null) return DateTime.now();
+    if (v is DateTime) return v;
+    if (v is String) return DateTime.tryParse(v) ?? DateTime.now();
+    return DateTime.now();
   }
 }

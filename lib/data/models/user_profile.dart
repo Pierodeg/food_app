@@ -17,26 +17,28 @@ class UserProfile {
     required this.createdAt,
   });
 
-  factory UserProfile.fromMap(Map<String, dynamic> map, String id) {
+  factory UserProfile.fromMap(Map<String, dynamic> map, String fallbackId) {
     return UserProfile(
-      id: id,
+      id: map['id'] ?? fallbackId,
       name: map['name'] ?? '',
       email: map['email'] ?? '',
       photoUrl: map['photoUrl'],
-      goals: NutritionalGoals.fromMap(map['goals'] ?? {}),
+      goals: NutritionalGoals.fromMap(
+          (map['goals'] as Map?)?.cast<String, dynamic>() ?? {}),
       isPremium: map['isPremium'] ?? false,
-      createdAt: map['createdAt']?.toDate() ?? DateTime.now(),
+      createdAt: _parseDate(map['createdAt']),
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
+      'id': id,
       'name': name,
       'email': email,
       'photoUrl': photoUrl,
       'goals': goals.toMap(),
       'isPremium': isPremium,
-      'createdAt': createdAt,
+      'createdAt': createdAt.toIso8601String(),
     };
   }
 
@@ -56,6 +58,13 @@ class UserProfile {
       createdAt: createdAt,
     );
   }
+
+  static DateTime _parseDate(dynamic v) {
+    if (v == null) return DateTime.now();
+    if (v is DateTime) return v;
+    if (v is String) return DateTime.tryParse(v) ?? DateTime.now();
+    return DateTime.now();
+  }
 }
 
 class NutritionalGoals {
@@ -71,7 +80,6 @@ class NutritionalGoals {
     required this.fats,
   });
 
-  // Valori di default
   factory NutritionalGoals.defaults() {
     return NutritionalGoals(
       calories: 2000,

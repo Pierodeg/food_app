@@ -1,9 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
-import 'register_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -12,28 +12,62 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen>
+    with SingleTickerProviderStateMixin {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _nameController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isRegisterMode = false;
+
+  late AnimationController _animController;
+  late Animation<double> _fadeAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeInOut);
+    _animController.forward();
+  }
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _nameController.dispose();
+    _animController.dispose();
     super.dispose();
   }
 
-  Future<void> _signIn() async {
+  void _toggleMode() {
+    _animController.reverse().then((_) {
+      setState(() => _isRegisterMode = !_isRegisterMode);
+      _animController.forward();
+    });
+  }
+
+  Future<void> _submit() async {
     if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
       _showError('Inserisci email e password');
       return;
     }
     TextInput.finishAutofillContext();
-    await ref.read(authProvider.notifier).signIn(
-          _emailController.text.trim(),
-          _passwordController.text.trim(),
-        );
+
+    if (_isRegisterMode) {
+      await ref.read(authProvider.notifier).signUp(
+            _emailController.text.trim(),
+            _passwordController.text.trim(),
+          );
+    } else {
+      await ref.read(authProvider.notifier).signIn(
+            _emailController.text.trim(),
+            _passwordController.text.trim(),
+          );
+    }
   }
 
   Future<void> _signInWithGoogle() async {
@@ -53,13 +87,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  String _translateFirebaseError(Object error) {
+    if (error is FirebaseAuthException) {
+      switch (error.code) {
+        case 'user-not-found':
+          return 'Nessun account trovato con questa email.';
+        case 'wrong-password':
+          return 'Password errata. Riprova.';
+        case 'email-already-in-use':
+          return 'Questa email è già registrata. Accedi invece.';
+        case 'weak-password':
+          return 'La password è troppo corta (minimo 6 caratteri).';
+        case 'invalid-email':
+          return 'Indirizzo email non valido.';
+        case 'user-disabled':
+          return 'Questo account è stato disabilitato.';
+        case 'too-many-requests':
+          return 'Troppi tentativi. Riprova tra qualche minuto.';
+        case 'network-request-failed':
+          return 'Errore di rete. Controlla la connessione.';
+        case 'invalid-credential':
+          return 'Credenziali non valide. Controlla email e password.';
+        default:
+          return 'Errore: ${error.message ?? error.code}';
+      }
+    }
+    return error.toString();
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
 
     ref.listen(authProvider, (_, next) {
       next.whenOrNull(
-        error: (error, _) => _showError(error.toString()),
+        error: (error, _) => _showError(_translateFirebaseError(error)),
       );
     });
 
@@ -67,7 +129,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       backgroundColor: AppColors.primary,
       body: Column(
         children: [
-          // ── Header con gradiente ──────────────────────────────
+          // ── Header con gradiente ──────────────────────────────────────────
           Expanded(
             flex: 2,
             child: Container(
@@ -80,14 +142,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Icona app
                       Container(
                         width: 88,
                         height: 88,
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
-                          borderRadius:
-                              BorderRadius.circular(AppSizes.radiusXL),
+                          borderRadius: BorderRadius.circular(AppSizes.radiusXL),
                           border: Border.all(
                             color: Colors.white.withOpacity(0.4),
                             width: 2,
@@ -127,9 +187,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
 
-          // ── Form card con angoli arrotondati ─────────────────
+          // ── Form card ────────────────────────────────────────────────────
           Expanded(
-            flex: 3,
+            flex: 4,
             child: Container(
               width: double.infinity,
               decoration: const BoxDecoration(
@@ -141,80 +201,121 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
                   AppSizes.paddingL,
-                  AppSizes.paddingXL,
+                  AppSizes.paddingL,
                   AppSizes.paddingL,
                   AppSizes.paddingL,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Titolo sezione
-                    const Text(
-                      'Bentornato 👋',
-                      style: AppTextStyles.displayMedium,
-                    ),
-                    const SizedBox(height: AppSizes.paddingXS),
-                    const Text(
-                      'Accedi per continuare',
-                      style: AppTextStyles.bodyMedium,
-                    ),
-                    const SizedBox(height: AppSizes.paddingXL),
-
-                    // Campi con autofill
-                    AutofillGroup(
-                      child: Column(
+                    // Toggle Accedi / Registrati
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceSecondary,
+                        borderRadius: BorderRadius.circular(AppSizes.radiusM),
+                      ),
+                      child: Row(
                         children: [
-                          // Campo email
-                          TextField(
-                            controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [AutofillHints.email],
-                            textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Email',
-                              prefixIcon: Icon(
-                                Icons.email_outlined,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
+                          _ToggleTab(
+                            label: 'Accedi',
+                            isActive: !_isRegisterMode,
+                            onTap: _isRegisterMode ? _toggleMode : null,
                           ),
-                          const SizedBox(height: AppSizes.paddingM),
-
-                          // Campo password
-                          TextField(
-                            controller: _passwordController,
-                            obscureText: _obscurePassword,
-                            autofillHints: const [AutofillHints.password],
-                            textInputAction: TextInputAction.done,
-                            onSubmitted: (_) => _signIn(),
-                            decoration: InputDecoration(
-                              labelText: 'Password',
-                              prefixIcon: const Icon(
-                                Icons.lock_outlined,
-                                color: AppColors.textSecondary,
-                              ),
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                  color: AppColors.textSecondary,
-                                ),
-                                onPressed: () => setState(
-                                    () => _obscurePassword = !_obscurePassword),
-                              ),
-                            ),
+                          _ToggleTab(
+                            label: 'Registrati',
+                            isActive: _isRegisterMode,
+                            onTap: !_isRegisterMode ? _toggleMode : null,
                           ),
                         ],
                       ),
                     ),
+                    const SizedBox(height: AppSizes.paddingL),
+
+                    // Titolo animato
+                    FadeTransition(
+                      opacity: _fadeAnim,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _isRegisterMode
+                                ? 'Crea il tuo account 🎉'
+                                : 'Bentornato 👋',
+                            style: AppTextStyles.displayMedium,
+                          ),
+                          const SizedBox(height: AppSizes.paddingXS),
+                          Text(
+                            _isRegisterMode
+                                ? 'Inizia gratis oggi stesso'
+                                : 'Accedi per continuare',
+                            style: AppTextStyles.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSizes.paddingL),
+
+                    // Campi form
+                    FadeTransition(
+                      opacity: _fadeAnim,
+                      child: AutofillGroup(
+                        child: Column(
+                          children: [
+                            // Campo email
+                            TextField(
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              autofillHints: const [AutofillHints.email],
+                              textInputAction: TextInputAction.next,
+                              decoration: const InputDecoration(
+                                labelText: 'Email',
+                                prefixIcon: Icon(
+                                  Icons.email_outlined,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSizes.paddingM),
+
+                            // Campo password
+                            TextField(
+                              controller: _passwordController,
+                              obscureText: _obscurePassword,
+                              autofillHints: _isRegisterMode
+                                  ? const [AutofillHints.newPassword]
+                                  : const [AutofillHints.password],
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: (_) => _submit(),
+                              decoration: InputDecoration(
+                                labelText: 'Password',
+                                prefixIcon: const Icon(
+                                  Icons.lock_outlined,
+                                  color: AppColors.textSecondary,
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  onPressed: () => setState(
+                                      () => _obscurePassword = !_obscurePassword),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: AppSizes.paddingXL),
 
-                    // Bottone accedi con gradiente
+                    // Bottone principale
                     _GradientButton(
-                      label: 'Accedi',
+                      label: _isRegisterMode ? 'Crea account' : 'Accedi',
                       isLoading: authState.isLoading,
-                      onPressed: authState.isLoading ? null : _signIn,
+                      onPressed: authState.isLoading ? null : _submit,
                     ),
                     const SizedBox(height: AppSizes.paddingM),
 
@@ -259,25 +360,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             .copyWith(color: AppColors.textPrimary),
                       ),
                     ),
-                    const SizedBox(height: AppSizes.paddingXL),
+                    const SizedBox(height: AppSizes.paddingL),
 
-                    // Link registrazione
+                    // Toggle alternativo
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          'Non hai un account? ',
+                        Text(
+                          _isRegisterMode
+                              ? 'Hai già un account? '
+                              : 'Non hai un account? ',
                           style: AppTextStyles.bodyMedium,
                         ),
                         GestureDetector(
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const RegisterScreen(),
-                            ),
-                          ),
+                          onTap: _toggleMode,
                           child: Text(
-                            'Registrati',
+                            _isRegisterMode ? 'Accedi' : 'Registrati',
                             style: AppTextStyles.bodyMedium.copyWith(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
@@ -297,7 +395,59 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-// ── Bottone con gradiente primario ────────────────────────────
+// ── Toggle tab ────────────────────────────────────────────────────────────────
+
+class _ToggleTab extends StatelessWidget {
+  final String label;
+  final bool isActive;
+  final VoidCallback? onTap;
+
+  const _ToggleTab({
+    required this.label,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            gradient: isActive ? AppColors.primaryGradient : null,
+            borderRadius: BorderRadius.circular(AppSizes.radiusS),
+            boxShadow: isActive
+                ? [
+                    BoxShadow(
+                      color: AppColors.primary.withOpacity(0.25),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : [],
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: isActive ? Colors.white : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Bottone con gradiente primario ────────────────────────────────────────────
+
 class _GradientButton extends StatelessWidget {
   const _GradientButton({
     required this.label,

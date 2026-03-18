@@ -2,13 +2,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/models/user_profile.dart';
 import '../data/repositories/profile_repository.dart';
-// ignore: unused_import
-import '../data/services/firebase_service.dart';
 import 'auth_provider.dart';
 
-// Provider del ProfileRepository
+// Provider del ProfileRepository (Hive)
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
-  return ProfileRepository(ref.watch(firebaseServiceProvider));
+  final userId = ref.watch(authStateProvider).valueOrNull?.uid;
+  if (userId == null || userId.isEmpty) return ProfileRepository('__invalid__');
+  ref.watch(userHiveBoxesProvider);
+  return ProfileRepository(userId);
 });
 
 // Stream profilo utente
@@ -27,22 +28,20 @@ class ProfileActions {
 
   ProfileActions(this._repository);
 
-  // Crea profilo nuovo utente
   Future<void> createProfile(User user) async {
     final exists = await _repository.profileExists();
-    if (!exists) {
-      await _repository.createProfile(
-        UserProfile(
-          id: user.uid,
-          name: user.displayName ?? 'Utente',
-          email: user.email ?? '',
-          photoUrl: user.photoURL,
-          goals: NutritionalGoals.defaults(),
-          isPremium: false,
-          createdAt: DateTime.now(),
-        ),
-      );
-    }
+    if (exists) return;
+    await _repository.createProfile(
+      UserProfile(
+        id: user.uid,
+        name: user.displayName ?? 'Utente',
+        email: user.email ?? '',
+        photoUrl: user.photoURL,
+        goals: NutritionalGoals.defaults(),
+        isPremium: false,
+        createdAt: DateTime.now(),
+      ),
+    );
   }
 
   Future<void> updateProfile(UserProfile profile) =>

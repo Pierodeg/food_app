@@ -2,21 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:food_app/core/theme/app_theme.dart';
 import 'package:food_app/data/services/notification_service.dart';
+import 'package:food_app/data/services/ads_service.dart';
+import 'package:food_app/data/services/purchase_service.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'providers/profile_provider.dart';
 import 'presentation/auth/login_screen.dart';
+import 'presentation/onboarding/onboarding_screen.dart';
+import 'presentation/premium/premium_screen.dart';
 import 'presentation/widgets/bottom_nav_bar.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized(); 
-  await dotenv.load(fileName: ".env");     
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Inizializza Hive (solo il framework, i box vengono aperti per utente)
+  await Hive.initFlutter();
+
+  // Inizializza servizi terze parti
+  await AdsService.initialize();
+  await PurchaseService.initialize();
   await NotificationService.init();
+
   runApp(
     const ProviderScope(
       child: MyApp(),
@@ -30,28 +43,64 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
+    final onboardingState = ref.watch(onboardingShownProvider);
 
-    // Crea profilo automaticamente al login (necessario per Google Sign-In)
+    // Crea profilo automaticamente al login
     ref.listen(authStateProvider, (_, next) {
       next.whenData((user) {
         if (user != null) {
-          ref.read(profileActionsProvider).createProfile(user);
+          ref.read(userHiveBoxesProvider.future).then((_) {
+            ref.read(profileActionsProvider).createProfile(user);
+          });
         }
       });
     });
+
+    Widget home = authState.when(
+      data: (user) {
+        if (user == null) {
+          // Mostra onboarding solo al primo avvio
+          return onboardingState.when(
+            data: (shown) =>
+                shown ? const LoginScreen() : const OnboardingScreen(),
+            loading: () => const _LoadingScreen(),
+            error: (_, __) => const LoginScreen(),
+          );
+        }
+
+        // Utente loggato: aspetta che i box Hive siano aperti
+        final boxesState = ref.watch(userHiveBoxesProvider);
+        return boxesState.when(
+          data: (_) => const MainScreen(),
+          loading: () => const _LoadingScreen(),
+          error: (_, __) => const MainScreen(),
+        );
+      },
+      loading: () => const _LoadingScreen(),
+      error: (_, __) => const LoginScreen(),
+    );
 
     return MaterialApp(
       title: 'Food App',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: authState.when(
-        data: (user) => user != null
-            ? const MainScreen()
-            : const LoginScreen(),
-        loading: () => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
-        error: (_, __) => const LoginScreen(),
+      routes: {
+        '/premium': (_) => const PremiumScreen(),
+      },
+      home: home,
+    );
+  }
+}
+
+class _LoadingScreen extends StatelessWidget {
+  const _LoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: AppColors.background,
+      body: Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
       ),
     );
   }

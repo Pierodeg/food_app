@@ -21,7 +21,6 @@ class FoodItem {
     required this.addedAt,
   });
 
-  // Converti da/per Firestore
   factory FoodItem.fromMap(Map<String, dynamic> map, String id) {
     return FoodItem(
       id: id,
@@ -29,10 +28,11 @@ class FoodItem {
       quantity: (map['quantity'] ?? 0).toDouble(),
       unit: map['unit'] ?? 'g',
       category: map['category'] ?? 'Altro',
-      nutrients: Nutrients.fromMap(map['nutrients'] ?? {}),
+      nutrients: Nutrients.fromMap(
+          (map['nutrients'] as Map?)?.cast<String, dynamic>() ?? {}),
       barcode: map['barcode'],
-      expiryDate: map['expiryDate']?.toDate(),
-      addedAt: map['addedAt']?.toDate() ?? DateTime.now(),
+      expiryDate: _parseDateNullable(map['expiryDate']),
+      addedAt: _parseDate(map['addedAt']),
     );
   }
 
@@ -44,9 +44,47 @@ class FoodItem {
       'category': category,
       'nutrients': nutrients.toMap(),
       'barcode': barcode,
-      'expiryDate': expiryDate,
-      'addedAt': addedAt,
+      'expiryDate': expiryDate?.toIso8601String(),
+      'addedAt': addedAt.toIso8601String(),
     };
+  }
+
+  static DateTime _parseDate(dynamic v) {
+    if (v == null) return DateTime.now();
+    if (v is DateTime) return v;
+    if (v is String) return DateTime.tryParse(v) ?? DateTime.now();
+    return DateTime.now();
+  }
+
+  static DateTime? _parseDateNullable(dynamic v) {
+    if (v == null) return null;
+    if (v is DateTime) return v;
+    if (v is String) return DateTime.tryParse(v);
+    return null;
+  }
+
+  FoodItem copyWith({
+    String? id,
+    String? name,
+    double? quantity,
+    String? unit,
+    String? category,
+    Nutrients? nutrients,
+    String? barcode,
+    DateTime? expiryDate,
+    DateTime? addedAt,
+  }) {
+    return FoodItem(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      quantity: quantity ?? this.quantity,
+      unit: unit ?? this.unit,
+      category: category ?? this.category,
+      nutrients: nutrients ?? this.nutrients,
+      barcode: barcode ?? this.barcode,
+      expiryDate: expiryDate ?? this.expiryDate,
+      addedAt: addedAt ?? this.addedAt,
+    );
   }
 }
 

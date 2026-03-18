@@ -1,110 +1,103 @@
+import 'dart:convert';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
 import '../models/food_item.dart';
-import '../services/firebase_service.dart';
 
 class PantryRepository {
-  final FirebaseService _firebaseService;
+  final String _userId;
   final _uuid = const Uuid();
 
-  PantryRepository(this._firebaseService);
+  PantryRepository(this._userId);
 
-  // Stream lista alimenti in tempo reale
-  Stream<List<FoodItem>> watchPantry() {
-    return _firebaseService
-        .userCollection('pantry')
-        .orderBy('addedAt', descending: true)
-        .snapshots()
-        .map(
-          (snapshot) =>
-              snapshot.docs
-                  .map(
-                    (doc) => FoodItem.fromMap(
-                      doc.data() as Map<String, dynamic>,
-                      doc.id,
-                    ),
-                  )
-                  .toList(),
-        );
+  Box<String> get _box => Hive.box<String>('pantry_$_userId');
+
+  List<FoodItem> _getItems() {
+    return _box.keys
+        .map((key) {
+          final json = _box.get(key as String);
+          if (json == null) return null;
+          final map = jsonDecode(json) as Map<String, dynamic>;
+          return FoodItem.fromMap(map, key);
+        })
+        .whereType<FoodItem>()
+        .toList()
+      ..sort((a, b) => b.addedAt.compareTo(a.addedAt));
   }
 
-  // One-shot per notifiche (senza stream)
-  Future<List<FoodItem>> getPantryItems() async {
-    final snapshot = await _firebaseService
-        .userCollection('pantry')
-        .orderBy('addedAt', descending: true)
-        .get();
-
-    return snapshot.docs
-        .map((doc) => FoodItem.fromMap(
-              doc.data() as Map<String, dynamic>,
-              doc.id,
-            ))
-        .toList();
+  Stream<List<FoodItem>> watchPantry() async* {
+    yield _getItems();
+    await for (final _ in _box.watch()) {
+      yield _getItems();
+    }
   }
+
+  Future<List<FoodItem>> getPantryItems() async => _getItems();
 
   double _toGrams(double quantity, String unit) {
     switch (unit.toLowerCase()) {
-      case 'kg': return quantity * 1000;
-      case 'l': return quantity * 1000;
-      default: return quantity;
+      case 'kg':
+        return quantity * 1000;
+      case 'l':
+        return quantity * 1000;
+      default:
+        return quantity;
     }
   }
 
   Future<void> addFoodItem(FoodItem item) async {
-    final snapshot =
-        await _firebaseService
-            .userCollection('pantry')
-            .where('name', isEqualTo: item.name)
-            .limit(1)
-            .get();
+    final existing = _getItems().where(
+      (e) => e.name.toLowerCase().trim() == item.name.toLowerCase().trim(),
+    );
 
-    if (snapshot.docs.isNotEmpty) {
-      final existing = FoodItem.fromMap(
-        snapshot.docs.first.data() as Map<String, dynamic>,
-        snapshot.docs.first.id,
-      );
+    if (existing.isNotEmpty) {
+      final dup = existing.first;
+      final existingGrams = _toGrams(dup.quantity, dup.unit);
+      final newGrams = _toGrams(item.quantity, item.unit);
+      final totalGrams = existingGrams + newGrams;
 
-      final existingInGrams = _toGrams(existing.quantity, existing.unit);
-      final newInGrams = _toGrams(item.quantity, item.unit);
-      final totalGrams = existingInGrams + newInGrams;
-
-      double finalQuantity;
-      if (existing.unit == 'kg') {
-        finalQuantity = totalGrams / 1000;
-      } else if (existing.unit == 'l') {
-        finalQuantity = totalGrams / 1000;
+      double finalQty;
+      if (dup.unit == 'kg' || dup.unit == 'l') {
+        finalQty = totalGrams / 1000;
       } else {
-        finalQuantity = totalGrams;
+        finalQty = totalGrams;
       }
 
-      await _firebaseService.userCollection('pantry').doc(existing.id).update({
-        'quantity': finalQuantity,
-      });
+      await updateFoodQuantity(dup.id, finalQty);
     } else {
       final id = _uuid.v4();
-      await _firebaseService.userCollection('pantry').doc(id).set(item.toMap());
+      final newItem = FoodItem(
+        id: id,
+        name: item.name,
+        quantity: item.quantity,
+        unit: item.unit,
+        category: item.category,
+        nutrients: item.nutrients,
+        barcode: item.barcode,
+        expiryDate: item.expiryDate,
+        addedAt: item.addedAt,
+      );
+      await _box.put(id, jsonEncode(newItem.toMap()));
     }
   }
 
   Future<void> updateFoodItem(FoodItem item) async {
-    await _firebaseService
-        .userCollection('pantry')
-        .doc(item.id)
-        .update(item.toMap());
+    await _box.put(item.id, jsonEncode(item.toMap()));
   }
 
   Future<void> updateFoodQuantity(String id, double quantity) async {
-    await _firebaseService.userCollection('pantry').doc(id).update({
-      'quantity': quantity,
-    });
+    final json = _box.get(id);
+    if (json == null) return;
+    final map = jsonDecode(json) as Map<String, dynamic>;
+    map['quantity'] = quantity;
+    await _box.put(id, jsonEncode(map));
   }
 
   Future<void> deleteFoodItem(String id) async {
-    await _firebaseService.userCollection('pantry').doc(id).delete();
+    await _box.delete(id);
   }
 
   List<FoodItem> getSuggestions(FoodItem item, List<FoodItem> pantry) {
-    final Map<String, List<String>> pairings = {
+    const pairings = {
       'Carne': ['Verdure', 'Cereali', 'Spezie'],
       'Verdure': ['Carne', 'Legumi', 'Formaggi'],
       'Formaggi': ['Verdure', 'Frutta', 'Cereali'],

@@ -5,12 +5,14 @@ import 'auth_provider.dart';
 import 'shopping_provider.dart';
 import 'pantry_provider.dart';
 
-// Provider del MealPlanRepository
+// Provider del MealPlanRepository (Hive)
 final mealPlanRepositoryProvider = Provider<MealPlanRepository>((ref) {
-  return MealPlanRepository(
-    ref.watch(firebaseServiceProvider),
-    ref.watch(shoppingRepositoryProvider),
-  );
+  final userId = ref.watch(authStateProvider).valueOrNull?.uid;
+  if (userId == null || userId.isEmpty) {
+    return MealPlanRepository('__invalid__', ref.watch(shoppingRepositoryProvider));
+  }
+  ref.watch(userHiveBoxesProvider);
+  return MealPlanRepository(userId, ref.watch(shoppingRepositoryProvider));
 });
 
 // Settimana corrente selezionata
@@ -43,7 +45,7 @@ class MealPlanActions {
   Future<void> addMeal(String dayKey, Meal meal) async {
     final selectedWeek = _ref.read(selectedWeekProvider);
     final weekId = MealPlan.weekId(selectedWeek);
-    await _repository.addMeal(weekId, dayKey, meal);
+    await _repository.addMeal(weekId, dayKey, meal, selectedWeek);
   }
 
   Future<void> removeMeal(String dayKey, String mealId) async {
@@ -52,7 +54,6 @@ class MealPlanActions {
     await _repository.removeMeal(weekId, dayKey, mealId);
   }
 
-  // Esporta ingredienti mancanti alla lista spesa
   Future<void> exportToShoppingList(MealPlan plan) async {
     final pantry = _ref.read(pantryProvider).value ?? [];
     final pantryNames = pantry.map((f) => f.name.toLowerCase()).toList();

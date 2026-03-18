@@ -1,6 +1,6 @@
 name: food_app
 description: "A new Flutter project."
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: 'none'
 environment:
   sdk: ^3.7.2
 
@@ -11,24 +11,29 @@ dependencies:
   fl_chart: ^0.68.0
   flutter_local_notifications: ^17.0.0
   timezone: ^0.9.0
-  
+
   # State Management
   flutter_riverpod: ^2.5.1
   riverpod_annotation: ^2.3.5
 
-  # Firebase
+  # Firebase (solo Auth)
   firebase_core: ^2.27.1
   firebase_auth: ^4.17.9
   google_sign_in: ^6.2.1
-  cloud_firestore: ^4.15.9
 
-  # Navigazione
-  go_router: ^13.2.0
+  # Database locale
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  path_provider: ^2.1.2
+
+  # Backup/Restore
+  share_plus: ^9.0.0
+  file_picker: ^8.0.7
 
   # API Open Food Facts
   http: ^1.2.1
 
-  # API Gemini 
+  # API Gemini
   google_generative_ai: ^0.4.6
 
   # Utility
@@ -43,6 +48,11 @@ dependencies:
   mobile_scanner: ^5.2.3
 
   collection: any
+
+  # Monetizzazione
+  purchases_flutter: ^8.0.0
+  google_mobile_ads: ^5.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

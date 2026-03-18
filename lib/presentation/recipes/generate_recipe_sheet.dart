@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_icons.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../data/services/limits_service.dart';
 import '../../providers/pantry_provider.dart';
 import '../../providers/ai_recipe_provider.dart';
+import '../../providers/profile_provider.dart';
 import 'ai_recipe_preview_screen.dart';
 
 class GenerateRecipeSheet extends ConsumerStatefulWidget {
@@ -43,7 +45,6 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
       ),
       child: Column(
         children: [
-          // Handle
           const SizedBox(height: 12),
           Center(
             child: Container(
@@ -57,7 +58,6 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
           ),
           const SizedBox(height: 16),
 
-          // Header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Row(
@@ -103,14 +103,12 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
           const SizedBox(height: 16),
           const Divider(color: AppColors.divider),
 
-          // Contenuto scrollabile
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Ingredienti dalla dispensa
                   const Text(
                     'Ingredienti disponibili',
                     style: TextStyle(
@@ -176,9 +174,7 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                                 gradient: isSelected
                                     ? AppColors.recipeGradient
                                     : null,
-                                color: isSelected
-                                    ? null
-                                    : AppColors.surface,
+                                color: isSelected ? null : AppColors.surface,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: isSelected
@@ -193,8 +189,7 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                                     const Padding(
                                       padding: EdgeInsets.only(right: 4),
                                       child: Icon(Icons.check,
-                                          size: 14,
-                                          color: Colors.white),
+                                          size: 14, color: Colors.white),
                                     ),
                                   Text(
                                     item.name,
@@ -214,15 +209,13 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                         }).toList(),
                       );
                     },
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
                     error: (_, __) => const SizedBox.shrink(),
                   ),
 
                   const SizedBox(height: 24),
 
-                  // Preferenze
                   const Text(
                     'Preferenze',
                     style: TextStyle(
@@ -356,12 +349,33 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
   }
 
   Future<void> _generate(BuildContext context) async {
+    // Controllo limite AI
+    final limitsService = ref.read(limitsServiceProvider);
+    final profile = ref.read(profileProvider).valueOrNull;
+    final isPremium = profile?.isPremium ?? false;
+    final canGenerate = await limitsService.canGenerateAiRecipe(isPremium);
+
+    if (!canGenerate) {
+      if (!context.mounted) return;
+      await showLimitBottomSheet(
+        context,
+        title: 'Limite AI raggiunto',
+        description:
+            'Hai usato tutte le ${LimitsService.maxAiGenerationsFree} generazioni AI gratuite di questo mese. Passa a Premium per generazioni illimitate.',
+      );
+      return;
+    }
+
     await ref.read(aiRecipeProvider.notifier).generate(
           ingredients: _selectedIngredients.toList(),
           preferences: _selectedPreferences.toList(),
         );
 
+    // Incrementa contatore solo se generazione riuscita
     final state = ref.read(aiRecipeProvider);
+    if (state.status == AiRecipeStatus.success) {
+      await limitsService.incrementAiGeneration();
+    }
 
     if (!context.mounted) return;
 
@@ -379,8 +393,8 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
           content: Text('Errore: ${state.error}'),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12)),
         ),
       );
     }

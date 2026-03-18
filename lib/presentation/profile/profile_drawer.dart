@@ -1,16 +1,150 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_icons.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../data/services/backup_service.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/profile_provider.dart';
+import '../premium/premium_screen.dart';
 
-class ProfileDrawer extends ConsumerWidget {
+class ProfileDrawer extends ConsumerStatefulWidget {
   const ProfileDrawer({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileDrawer> createState() => _ProfileDrawerState();
+}
+
+class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
+  DateTime? _lastBackupDate;
+  bool _isExporting = false;
+  bool _isImporting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLastBackupDate();
+  }
+
+  Future<void> _loadLastBackupDate() async {
+    final date = await BackupService.getLastBackupDate();
+    if (mounted) setState(() => _lastBackupDate = date);
+  }
+
+  String? _getCurrentUserId() {
+    return ref.read(authStateProvider).valueOrNull?.uid;
+  }
+
+  Future<void> _handleExport() async {
+    final userId = _getCurrentUserId();
+    if (userId == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isExporting = true);
+    try {
+      await BackupService.exportData(userId);
+      await _loadLastBackupDate();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Backup esportato con successo!',
+              style: TextStyle(fontFamily: 'Poppins')),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Errore esportazione: $e',
+              style: const TextStyle(fontFamily: 'Poppins')),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
+    }
+  }
+
+  Future<void> _handleImport() async {
+    final userId = _getCurrentUserId();
+    if (userId == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Importa backup',
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
+        ),
+        content: const Text(
+          'L\'importazione sovrascriverà TUTTI i dati attuali. Vuoi continuare?',
+          style: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annulla',
+                style: TextStyle(
+                    fontFamily: 'Poppins',
+                    color: AppColors.textSecondary)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.mealPlanColor,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
+            ),
+            child: const Text('Importa',
+                style: TextStyle(fontFamily: 'Poppins', color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    setState(() => _isImporting = true);
+    try {
+      final error = await BackupService.importData(userId);
+      if (error == null) return;
+      if (error.isEmpty) {
+        await _loadLastBackupDate();
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Backup importato con successo!',
+                style: TextStyle(fontFamily: 'Poppins')),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      } else {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(error,
+                style: const TextStyle(fontFamily: 'Poppins')),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Errore importazione: $e',
+              style: const TextStyle(fontFamily: 'Poppins')),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isImporting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final profileAsync = ref.watch(profileProvider);
     final screenWidth = MediaQuery.of(context).size.width;
 
@@ -32,16 +166,7 @@ class ProfileDrawer extends ConsumerWidget {
                 return Column(
                   children: [
                     const SizedBox(height: 12),
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.divider,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
+                    _Handle(),
                     const SizedBox(height: 20),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -55,7 +180,8 @@ class ProfileDrawer extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: const Center(
-                              child: AppIcon(AppIcons.avatar, size: 32, color: Colors.white),
+                              child: AppIcon(AppIcons.avatar,
+                                  size: 32, color: Colors.white),
                             ),
                           ),
                           const SizedBox(width: 16),
@@ -74,51 +200,17 @@ class ProfileDrawer extends ConsumerWidget {
                     ),
                     const Spacer(),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            Navigator.pop(context);
-                            ref.read(authProvider.notifier).signOut();
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.error,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          icon: const Icon(Icons.logout, color: Colors.white),
-                          label: const Text(
-                            'Logout',
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
+                      padding: const EdgeInsets.all(16),
+                      child: _LogoutButton(ref: ref),
                     ),
                   ],
                 );
               }
+
               return Column(
                 children: [
-                  // Handle
                   const SizedBox(height: 12),
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.divider,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
+                  _Handle(),
                   const SizedBox(height: 20),
 
                   // Avatar + info
@@ -144,7 +236,8 @@ class ProfileDrawer extends ConsumerWidget {
                                       color: Colors.white,
                                     ),
                                   )
-                                : const AppIcon(AppIcons.avatar, size: 32, color: Colors.white),
+                                : const AppIcon(AppIcons.avatar,
+                                    size: 32, color: Colors.white),
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -175,21 +268,24 @@ class ProfileDrawer extends ConsumerWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 3),
                                 decoration: BoxDecoration(
+                                  gradient: profile.isPremium
+                                      ? AppColors.homeGradient
+                                      : null,
                                   color: profile.isPremium
-                                      ? AppColors.profileColorSurface
+                                      ? null
                                       : AppColors.surfaceSecondary,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   profile.isPremium
-                                      ? 'Premium'
+                                      ? '⭐ Premium'
                                       : 'Gratuito',
                                   style: TextStyle(
                                     fontFamily: 'Poppins',
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     color: profile.isPremium
-                                        ? AppColors.profileColorDark
+                                        ? Colors.white
                                         : AppColors.textSecondary,
                                   ),
                                 ),
@@ -201,81 +297,371 @@ class ProfileDrawer extends ConsumerWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   const Divider(
                       indent: 24, endIndent: 24, color: AppColors.divider),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
-                  // Impostazioni
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        children: [
-                          _DrawerTile(
-                            icon: Icons.notifications_outlined,
-                            label: 'Notifiche',
-                            color: AppColors.mealPlanColor,
-                            onTap: () {},
-                          ),
-                          _DrawerTile(
-                            icon: Icons.language,
-                            label: 'Lingua',
-                            color: AppColors.pantryColor,
-                            trailing: 'Italiano',
-                            onTap: () {},
-                          ),
-                          _DrawerTile(
-                            icon: Icons.star_outline,
-                            label: 'Passa a Premium',
-                            color: AppColors.profileColorDark,
-                            onTap: () {},
-                          ),
-                          const Spacer(),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            // ── Banner Premium / Badge ──────────────────────
+                            if (!profile.isPremium)
+                              _PremiumBanner(
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const PremiumScreen(),
+                                    ),
+                                  );
+                                },
+                              )
+                            else
+                              _PremiumBadge(),
 
-                          // Logout
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                Navigator.pop(context);
-                                ref.read(authProvider.notifier).signOut();
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.error,
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 14),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                              icon: const Icon(Icons.logout,
-                                  color: Colors.white),
-                              label: const Text(
-                                'Logout',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
-                                  color: Colors.white,
+                            const SizedBox(height: 12),
+
+                            // ── Impostazioni ───────────────────────────────
+                            _DrawerTile(
+                              icon: Icons.notifications_outlined,
+                              label: 'Notifiche',
+                              color: AppColors.mealPlanColor,
+                              onTap: () {},
+                            ),
+                            _DrawerTile(
+                              icon: Icons.language,
+                              label: 'Lingua',
+                              color: AppColors.pantryColor,
+                              trailing: 'Italiano',
+                              onTap: () {},
+                            ),
+
+                            const SizedBox(height: 8),
+                            const Divider(color: AppColors.divider),
+                            const SizedBox(height: 8),
+
+                            // ── Sezione Dati & Backup ──────────────────────
+                            const Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: EdgeInsets.only(left: 4, bottom: 10),
+                                child: Text(
+                                  'Dati & Backup',
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textSecondary,
+                                    letterSpacing: 0.8,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
+
+                            if (_lastBackupDate != null)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.only(left: 4, bottom: 10),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.history,
+                                        size: 14,
+                                        color: AppColors.textDisabled),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Ultimo backup: ${DateFormat('dd/MM/yyyy HH:mm').format(_lastBackupDate!)}',
+                                      style: const TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 11,
+                                        color: AppColors.textDisabled,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                            _BackupButton(
+                              label: 'Esporta dati',
+                              emoji: '📤',
+                              color: AppColors.mealPlanColor,
+                              isLoading: _isExporting,
+                              onTap: _isExporting || _isImporting
+                                  ? null
+                                  : _handleExport,
+                            ),
+                            const SizedBox(height: 10),
+                            _BackupButton(
+                              label: 'Importa dati',
+                              emoji: '📥',
+                              color: AppColors.pantryColor,
+                              isLoading: _isImporting,
+                              onTap: _isExporting || _isImporting
+                                  ? null
+                                  : _handleImport,
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            // Logout
+                            _LogoutButton(ref: ref),
+                            const SizedBox(height: 16),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ],
               );
             },
-            loading: () => const Center(
-              child: CircularProgressIndicator(),
-            ),
+            loading: () =>
+                const Center(child: CircularProgressIndicator()),
             error: (_, __) =>
                 const Center(child: Text('Errore caricamento profilo')),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Widget privati ─────────────────────────────────────────────────────────────
+
+class _Handle extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 40,
+        height: 4,
+        decoration: BoxDecoration(
+          color: AppColors.divider,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    );
+  }
+}
+
+class _PremiumBanner extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _PremiumBanner({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: AppColors.homeGradient,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.homeColor.withOpacity(0.3),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.star_rounded, color: Colors.white, size: 28),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Passa a Premium ⭐',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                  Text(
+                    'Dispensa e ricette illimitate, nessuna pubblicità',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 11,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios_rounded,
+                color: Colors.white70, size: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PremiumBadge extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.homeColorSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.homeColor.withOpacity(0.3),
+          width: 1.5,
+        ),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.verified_rounded,
+              color: AppColors.homeColor, size: 28),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Piano Premium attivo ✅',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.homeColor,
+                  ),
+                ),
+                Text(
+                  'Goditi tutte le funzionalità illimitate',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LogoutButton extends StatelessWidget {
+  final WidgetRef ref;
+  const _LogoutButton({required this.ref});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: () {
+          Navigator.pop(context);
+          ref.read(authProvider.notifier).signOut();
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.error,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        icon: const Icon(Icons.logout, color: Colors.white),
+        label: const Text(
+          'Logout',
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+            color: Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BackupButton extends StatelessWidget {
+  final String label;
+  final String emoji;
+  final Color color;
+  final bool isLoading;
+  final VoidCallback? onTap;
+
+  const _BackupButton({
+    required this.label,
+    required this.emoji,
+    required this.color,
+    required this.isLoading,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 8,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Center(
+                child: isLoading
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: color,
+                        ),
+                      )
+                    : Text(emoji, style: const TextStyle(fontSize: 20)),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: onTap != null
+                      ? AppColors.textPrimary
+                      : AppColors.textDisabled,
+                ),
+              ),
+            ),
+            const Icon(Icons.chevron_right,
+                color: AppColors.textDisabled, size: 20),
+          ],
         ),
       ),
     );
