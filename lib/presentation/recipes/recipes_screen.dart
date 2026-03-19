@@ -298,7 +298,7 @@ class _SpeedDialFabState extends State<_SpeedDialFab>
                 },
                 backgroundColor: AppColors.recipeColor,
                 elevation: 4,
-                icon: const Icon(Icons.edit_outlined, color: Colors.white),
+                icon: Image.asset('assets/icons/actions/modifica.png', width: 18, height: 18, color: Colors.white),
                 label: const Text(
                   'Crea da zero',
                   style: TextStyle(
@@ -322,7 +322,7 @@ class _SpeedDialFabState extends State<_SpeedDialFab>
           child: AnimatedRotation(
             turns: _isOpen ? 0.125 : 0,
             duration: const Duration(milliseconds: 250),
-            child: const Icon(Icons.add, color: Colors.white, size: 28),
+            child: Image.asset('assets/icons/actions/aggiungi.png', width: 28, height: 28, color: Colors.white),
           ),
         ),
       ],
@@ -342,143 +342,189 @@ class _RecipeCard extends StatelessWidget {
     required this.onDelete,
   });
 
+  Future<void> _confirmDelete(BuildContext context, VoidCallback onDeleteFn) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Conferma eliminazione',
+          style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700),
+        ),
+        content: const Text(
+          'Sei sicuro di voler eliminare questa ricetta?',
+          style: TextStyle(fontFamily: 'Poppins'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'Annulla',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text(
+              'Elimina',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirm == true) onDeleteFn();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Dismissible(
-      key: Key(recipe.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: AppColors.error,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
-        child: const Icon(Icons.delete, color: Colors.white, size: 28),
-      ),
-      onDismissed: (_) => onDelete(),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header card con gradiente
-              Container(
-                height: 80,
-                decoration: const BoxDecoration(
-                  gradient: AppColors.recipeGradient,
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(20),
-                  ),
-                ),
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    const AppIcon(AppIcons.chef, size: 32, color: Colors.white70),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            recipe.name,
-                            style: const TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            '${recipe.prepTime} min · ${recipe.servings} porzioni',
-                            style: const TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 12,
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right, color: Colors.white70),
-                  ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header card con gradiente
+            Container(
+              height: 80,
+              decoration: const BoxDecoration(
+                gradient: AppColors.recipeGradient,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(20),
                 ),
               ),
-
-              // Nutrienti
-              Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    _NutrientBadge(
-                      label: 'Kcal',
-                      value: recipe.totalNutrients.calories
-                          .toInt()
-                          .toString(),
-                      color: AppColors.caloriesColor,
-                    ),
-                    const SizedBox(width: 8),
-                    _NutrientBadge(
-                      label: 'Prot',
-                      value:
-                          '${recipe.totalNutrients.proteins.toStringAsFixed(1)}g',
-                      color: AppColors.proteinsColor,
-                    ),
-                    const SizedBox(width: 8),
-                    _NutrientBadge(
-                      label: 'Carbo',
-                      value:
-                          '${recipe.totalNutrients.carbs.toStringAsFixed(1)}g',
-                      color: AppColors.carbsColor,
-                    ),
-                    const SizedBox(width: 8),
-                    _NutrientBadge(
-                      label: 'Grassi',
-                      value:
-                          '${recipe.totalNutrients.fats.toStringAsFixed(1)}g',
-                      color: AppColors.fatsColor,
-                    ),
-                    const Spacer(),
-                    if (recipe.tags.isNotEmpty)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.recipeColorSurface,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          recipe.tags.first,
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  const AppIcon(AppIcons.chef, size: 32, color: Colors.white70),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          recipe.name,
                           style: const TextStyle(
                             fontFamily: 'Poppins',
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.recipeColor,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          '${recipe.prepTime} min · ${recipe.servings} porzioni',
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 12,
+                            color: Colors.white70,
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => _confirmDelete(context, onDelete),
+                    icon: Image.asset(
+                      'assets/icons/actions/elimina.png',
+                      width: 20,
+                      height: 20,
+                      color: Colors.white70,
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withOpacity(0.15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                  ],
-                ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+
+            // Nutrienti
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  _NutrientBadge(
+                    label: 'Kcal',
+                    value: recipe.totalNutrients.calories
+                        .toInt()
+                        .toString(),
+                    color: AppColors.caloriesColor,
+                  ),
+                  const SizedBox(width: 8),
+                  _NutrientBadge(
+                    label: 'Prot',
+                    value:
+                        '${recipe.totalNutrients.proteins.toStringAsFixed(1)}g',
+                    color: AppColors.proteinsColor,
+                  ),
+                  const SizedBox(width: 8),
+                  _NutrientBadge(
+                    label: 'Carbo',
+                    value:
+                        '${recipe.totalNutrients.carbs.toStringAsFixed(1)}g',
+                    color: AppColors.carbsColor,
+                  ),
+                  const SizedBox(width: 8),
+                  _NutrientBadge(
+                    label: 'Grassi',
+                    value:
+                        '${recipe.totalNutrients.fats.toStringAsFixed(1)}g',
+                    color: AppColors.fatsColor,
+                  ),
+                  const Spacer(),
+                  if (recipe.tags.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.recipeColorSurface,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        recipe.tags.first,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.recipeColor,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

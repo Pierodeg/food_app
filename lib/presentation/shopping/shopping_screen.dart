@@ -226,10 +226,7 @@ class ShoppingScreen extends ConsumerWidget {
             ),
             backgroundColor: AppColors.shoppingColor.withOpacity(0.85),
             elevation: 4,
-            child: const Icon(
-              Icons.qr_code_scanner,
-              color: Colors.white,
-            ),
+            child: Image.asset('assets/icons/actions/scansiona.png', width: 24, height: 24, color: Colors.white),
           ),
           const SizedBox(height: 12),
           // FAB aggiungi manuale
@@ -238,7 +235,7 @@ class ShoppingScreen extends ConsumerWidget {
             onPressed: () => showAddShoppingSheet(context),
             backgroundColor: AppColors.shoppingColor,
             elevation: 4,
-            icon: const Icon(Icons.add, color: Colors.white),
+            icon: Image.asset('assets/icons/actions/aggiungi.png', width: 24, height: 24, color: Colors.white),
             label: const Text(
               'Aggiungi',
               style: TextStyle(
@@ -265,123 +262,173 @@ class _ShoppingItemCard extends StatelessWidget {
     required this.onDelete,
   });
 
+  Future<void> _confirmDelete(BuildContext context, VoidCallback onDeleteFn) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Conferma eliminazione',
+          style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700),
+        ),
+        content: const Text(
+          'Sei sicuro di voler eliminare questo elemento?',
+          style: TextStyle(fontFamily: 'Poppins'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'Annulla',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text(
+              'Elimina',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirm == true) onDeleteFn();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Dismissible(
-      key: Key(item.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        margin: const EdgeInsets.only(bottom: 10),
-        decoration: BoxDecoration(
-          color: AppColors.error,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: const Icon(Icons.delete, color: Colors.white, size: 28),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: item.checked ? AppColors.background : AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: item.checked
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
-      onDismissed: (_) => onDelete(),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: item.checked
-              ? AppColors.background
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: item.checked
-              ? []
-              : [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Row(
-          children: [
-            // Checkbox
-            GestureDetector(
-              onTap: onCheck,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  gradient: item.checked
-                      ? AppColors.shoppingGradient
-                      : null,
-                  border: item.checked
-                      ? null
-                      : Border.all(
-                          color: AppColors.shoppingColor,
-                          width: 2,
-                        ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: item.checked
-                    ? const Icon(Icons.check,
-                        color: Colors.white, size: 18)
-                    : null,
+      child: Row(
+        children: [
+          // Checkbox
+          GestureDetector(
+            onTap: onCheck,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                gradient: item.checked ? AppColors.shoppingGradient : null,
+                border: item.checked
+                    ? null
+                    : Border.all(
+                        color: AppColors.shoppingColor,
+                        width: 2,
+                      ),
+                borderRadius: BorderRadius.circular(8),
               ),
+              child: item.checked
+                  ? Center(
+                      child: Image.asset(
+                        'assets/icons/actions/conferma.png',
+                        width: 18,
+                        height: 18,
+                        color: Colors.white,
+                      ),
+                    )
+                  : null,
             ),
-            const SizedBox(width: 14),
+          ),
+          const SizedBox(width: 14),
 
-            // Info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: item.checked
-                          ? AppColors.textDisabled
-                          : AppColors.textPrimary,
-                      decoration: item.checked
-                          ? TextDecoration.lineThrough
-                          : null,
-                    ),
-                  ),
-                  Text(
-                    '${item.quantity.toInt()} ${item.unit} · ${item.category}',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 12,
-                      color: item.checked
-                          ? AppColors.textDisabled
-                          : AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Badge fonte
-            if (item.source == 'mealPlan')
-              Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.mealPlanColorSurface,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Text(
-                  'Piano',
+          // Info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.name,
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.mealPlanColor,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: item.checked
+                        ? AppColors.textDisabled
+                        : AppColors.textPrimary,
+                    decoration:
+                        item.checked ? TextDecoration.lineThrough : null,
                   ),
                 ),
+                Text(
+                  '${item.quantity.toInt()} ${item.unit} · ${item.category}',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    color: item.checked
+                        ? AppColors.textDisabled
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Badge fonte
+          if (item.source == 'mealPlan')
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.mealPlanColorSurface,
+                borderRadius: BorderRadius.circular(8),
               ),
-          ],
-        ),
+              child: const Text(
+                'Piano',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.mealPlanColor,
+                ),
+              ),
+            ),
+
+          const SizedBox(width: 8),
+
+          // Bottone elimina
+          IconButton(
+            onPressed: () => _confirmDelete(context, onDelete),
+            icon: Image.asset(
+              'assets/icons/actions/elimina.png',
+              width: 20,
+              height: 20,
+            ),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.error.withOpacity(0.1),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

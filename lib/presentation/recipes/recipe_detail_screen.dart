@@ -29,7 +29,7 @@ class RecipeDetailScreen extends ConsumerWidget {
             ),
             actions: [
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.white),
+                icon: Image.asset('assets/icons/actions/elimina.png', width: 24, height: 24, color: Colors.white),
                 onPressed: () async {
                   await ref
                       .read(recipeActionsProvider)
@@ -150,8 +150,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.circle,
-                              size: 8, color: AppColors.recipeColor),
+                          Container(width: 8, height: 8, decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.recipeColor)),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(

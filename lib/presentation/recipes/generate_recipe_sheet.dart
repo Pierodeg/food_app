@@ -186,10 +186,9 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   if (isSelected)
-                                    const Padding(
-                                      padding: EdgeInsets.only(right: 4),
-                                      child: Icon(Icons.check,
-                                          size: 14, color: Colors.white),
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 4),
+                                      child: Image.asset('assets/icons/actions/conferma.png', width: 14, height: 14, color: Colors.white),
                                     ),
                                   Text(
                                     item.name,

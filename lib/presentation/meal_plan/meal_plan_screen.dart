@@ -374,8 +374,7 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
                               borderRadius: BorderRadius.circular(16),
                             ),
                           ),
-                          icon: const Icon(Icons.shopping_cart,
-                              color: AppColors.shoppingColor),
+                          icon: Image.asset('assets/icons/general/carrello.png', width: 20, height: 20, color: AppColors.shoppingColor),
                           label: const Text(
                             'Esporta ingredienti mancanti alla spesa',
                             style: TextStyle(
@@ -456,8 +455,7 @@ class _MealSection extends StatelessWidget {
                 const Spacer(),
                 IconButton(
                   onPressed: onAdd,
-                  icon: const Icon(Icons.add_circle,
-                      color: AppColors.mealPlanColor),
+                  icon: Image.asset('assets/icons/actions/aggiungi.png', width: 24, height: 24, color: AppColors.mealPlanColor),
                   iconSize: 28,
                 ),
               ],
@@ -537,22 +535,14 @@ class _MealSection extends StatelessWidget {
                           color: AppColors.mealPlanColorSurface,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
-                          Icons.restaurant,
-                          size: 16,
-                          color: AppColors.mealPlanColor,
-                        ),
+                        child: Image.asset('assets/icons/general/ristorante.png', width: 16, height: 16, color: AppColors.mealPlanColor),
                       ),
                     ),
                     const SizedBox(width: 6),
                     // Bottone elimina
                     GestureDetector(
                       onTap: () => onDeleteItem(meal!.id),
-                      child: const Icon(
-                        Icons.close,
-                        size: 18,
-                        color: AppColors.textDisabled,
-                      ),
+                      child: Image.asset('assets/icons/actions/cancella.png', width: 18, height: 18, color: AppColors.textDisabled),
                     ),
                   ],
                 ),

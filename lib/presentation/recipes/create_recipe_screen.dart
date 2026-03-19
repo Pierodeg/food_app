@@ -226,8 +226,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
                 const _SectionTitle(title: 'Ingredienti'),
                 TextButton.icon(
                   onPressed: _addIngredient,
-                  icon: const Icon(Icons.add,
-                      color: AppColors.recipeColor, size: 18),
+                  icon: Image.asset('assets/icons/actions/aggiungi.png', width: 18, height: 18, color: AppColors.recipeColor),
                   label: const Text(
                     'Aggiungi',
                     style: TextStyle(
@@ -261,8 +260,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
                 const _SectionTitle(title: 'Fasi Preparazione'),
                 TextButton.icon(
                   onPressed: _addStep,
-                  icon: const Icon(Icons.add,
-                      color: AppColors.recipeColor, size: 18),
+                  icon: Image.asset('assets/icons/actions/aggiungi.png', width: 18, height: 18, color: AppColors.recipeColor),
                   label: const Text(
                     'Aggiungi',
                     style: TextStyle(
@@ -324,10 +322,11 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
                       });
                     }
                   },
-                  icon: const Icon(
-                    Icons.add_circle,
+                  icon: Image.asset(
+                    'assets/icons/actions/aggiungi.png',
+                    width: 28,
+                    height: 28,
                     color: AppColors.recipeColor,
-                    size: 32,
                   ),
                 ),
               ],
@@ -475,7 +474,7 @@ class _IngredientTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.circle, size: 8, color: AppColors.recipeColor),
+          Container(width: 8, height: 8, decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.recipeColor)),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -500,8 +499,7 @@ class _IngredientTile extends StatelessWidget {
           const SizedBox(width: 8),
           GestureDetector(
             onTap: onDelete,
-            child: const Icon(Icons.close,
-                size: 18, color: AppColors.textDisabled),
+            child: Image.asset('assets/icons/actions/cancella.png', width: 18, height: 18, color: AppColors.textDisabled),
           ),
         ],
       ),
@@ -576,8 +574,7 @@ class _StepTile extends StatelessWidget {
           ),
           GestureDetector(
             onTap: onDelete,
-            child: const Icon(Icons.close,
-                size: 18, color: AppColors.textDisabled),
+            child: Image.asset('assets/icons/actions/cancella.png', width: 18, height: 18, color: AppColors.textDisabled),
           ),
         ],
       ),

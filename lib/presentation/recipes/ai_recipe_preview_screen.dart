@@ -41,7 +41,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                     builder: (_) => const GenerateRecipeSheet(),
                   );
                 },
-                icon: const Icon(Icons.refresh, color: Colors.white),
+                icon: Image.asset('assets/icons/actions/aggiorna.png', width: 20, height: 20, color: Colors.white),
                 label: const Text(
                   'Rigenera',
                   style: TextStyle(
@@ -252,11 +252,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.circle,
-                            size: 8,
-                            color: AppColors.recipeColor,
-                          ),
+                          Container(width: 8, height: 8, decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.recipeColor)),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -339,7 +335,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
               borderRadius: BorderRadius.circular(16),
             ),
           ),
-          icon: const Icon(Icons.save_outlined, color: Colors.white),
+          icon: Image.asset('assets/icons/actions/salva.png', width: 20, height: 20, color: Colors.white),
           label: const Text(
             'Salva Ricetta',
             style: TextStyle(

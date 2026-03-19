@@ -317,7 +317,7 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
         onPressed: () => showAddFoodSheet(context),
         backgroundColor: AppColors.pantryColor,
         elevation: 4,
-        icon: const Icon(Icons.add, color: Colors.white),
+        icon: Image.asset('assets/icons/actions/aggiungi.png', width: 24, height: 24, color: Colors.white),
         label: const Text(
           'Aggiungi',
           style: TextStyle(
@@ -512,7 +512,12 @@ class _FoodItemCard extends ConsumerWidget {
                             color: _categoryColor.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Icon(Icons.remove, color: _categoryColor),
+                          child: Center(
+                            child: ColorFiltered(
+                              colorFilter: ColorFilter.mode(_categoryColor, BlendMode.srcIn),
+                              child: Image.asset('assets/icons/actions/rimuovi.png', width: 20, height: 20),
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -555,7 +560,12 @@ class _FoodItemCard extends ConsumerWidget {
                             color: _categoryColor.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Icon(Icons.add, color: _categoryColor),
+                          child: Center(
+                            child: ColorFiltered(
+                              colorFilter: ColorFilter.mode(_categoryColor, BlendMode.srcIn),
+                              child: Image.asset('assets/icons/actions/aggiungi.png', width: 20, height: 20),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -608,260 +618,247 @@ class _FoodItemCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Dismissible(
-      key: Key(item.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
         margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.error,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
-        child: const Icon(Icons.delete, color: Colors.white, size: 28),
-      ),
-      onDismissed: (_) => onDelete(),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
+        child: Row(
+          children: [
+            // Icona categoria
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: _categoryColor.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(16),
               ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // Emoji categoria
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: _categoryColor.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Center(
-                  child: AppIcon(_categoryIcon, size: 28, color: _categoryColor),
-                ),
+              child: Center(
+                child: AppIcon(_categoryIcon, size: 28, color: _categoryColor),
               ),
-              const SizedBox(width: 14),
+            ),
+            const SizedBox(width: 14),
 
-              // Info alimento
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.name,
-                      style: const TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
+            // Info alimento
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.name,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
                     ),
+                  ),
+                  const SizedBox(height: 4),
+                  // Badge scadenza su riga dedicata
+                  if (item.expiryDate != null) ...[
+                    _expiryBadge(),
                     const SizedBox(height: 4),
-                    // Badge scadenza su riga dedicata
-                    if (item.expiryDate != null) ...[
-                      _expiryBadge(),
-                      const SizedBox(height: 4),
-                    ],
-                    // Nutrienti su riga separata
-                    // Nutrienti su riga separata
-                    Row(
-                      children: [
-                        _NutrientChip(
-                          value: '${item.nutrients.calories.toInt()} kcal',
-                          color: AppColors.caloriesColor,
-                        ),
-                        const SizedBox(width: 6),
-                        _NutrientChip(
-                          value:
-                              '${item.nutrients.proteins.toStringAsFixed(1)}g prot',
-                          color: AppColors.proteinsColor,
-                        ),
-                      ],
-                    ),
-
-                    // Badge nutrienti mancanti
-                    if (item.nutrients.calories == 0 &&
-                        item.nutrients.proteins == 0 &&
-                        item.nutrients.carbs == 0) ...[
-                      const SizedBox(height: 4),
-                      GestureDetector(
-                        onTap:
-                            () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder:
-                                    (_) => FoodDetailScreen(
-                                      foodItem: item,
-                                      openNutrients: true,
-                                    ),
-                              ),
-                            ),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.error.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppColors.error.withOpacity(0.3),
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              AppIcon(AppIcons.avviso, size: 12, color: AppColors.error),
-                              SizedBox(width: 3),
-                              Text(
-                                'Nutrienti mancanti',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.error,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
-                ),
-              ),
-
-              // Badge quantità
-              GestureDetector(
-                onTap: () => _showEditQuantitySheet(context, ref),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _categoryColor.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  // Nutrienti su riga separata
+                  Row(
                     children: [
-                      Text(
-                        '${_formatQuantity(item.quantity)}${item.unit}',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: _categoryColor,
-                        ),
+                      _NutrientChip(
+                        value: '${item.nutrients.calories.toInt()} kcal',
+                        color: AppColors.caloriesColor,
                       ),
-                      const SizedBox(width: 4),
-                      Icon(Icons.edit, size: 12, color: _categoryColor),
+                      const SizedBox(width: 6),
+                      _NutrientChip(
+                        value:
+                            '${item.nutrients.proteins.toStringAsFixed(1)}g prot',
+                        color: AppColors.proteinsColor,
+                      ),
                     ],
                   ),
-                ),
-              ),
 
-              const SizedBox(width: 8),
-
-              // Bottone elimina
-              GestureDetector(
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder:
-                        (_) => AlertDialog(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                  // Badge nutrienti mancanti
+                  if (item.nutrients.calories == 0 &&
+                      item.nutrients.proteins == 0 &&
+                      item.nutrients.carbs == 0) ...[
+                    const SizedBox(height: 4),
+                    GestureDetector(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => FoodDetailScreen(
+                            foodItem: item,
+                            openNutrients: true,
                           ),
-                          title: const Text(
-                            'Elimina alimento',
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontWeight: FontWeight.w800,
-                            ),
+                        ),
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.error.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.error.withOpacity(0.3),
                           ),
-                          content: Text(
-                            'Vuoi eliminare ${item.name} dalla dispensa?',
-                            style: const TextStyle(
-                              fontFamily: 'Poppins',
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: const Text(
-                                'Annulla',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                            ElevatedButton(
-                              onPressed: () {
-                                Navigator.pop(context);
-                                onDelete();
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('${item.name} eliminato!'),
-                                    backgroundColor: AppColors.error,
-                                    behavior: SnackBarBehavior.floating,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.error,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: const Text(
-                                'Elimina',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppIcon(AppIcons.avviso, size: 12, color: AppColors.error),
+                            SizedBox(width: 3),
+                            Text(
+                              'Nutrienti mancanti',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.error,
                               ),
                             ),
                           ],
                         ),
-                  );
-                },
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: AppColors.error.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+
+            // Badge quantità
+            GestureDetector(
+              onTap: () => _showEditQuantitySheet(context, ref),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: _categoryColor.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${_formatQuantity(item.quantity)}${item.unit}',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: _categoryColor,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    ColorFiltered(
+                      colorFilter: ColorFilter.mode(_categoryColor, BlendMode.srcIn),
+                      child: Image.asset('assets/icons/actions/modifica.png', width: 12, height: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(width: 8),
+
+            // Bottone elimina
+            GestureDetector(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (_) => AlertDialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    title: const Text(
+                      'Elimina alimento',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    content: Text(
+                      'Vuoi eliminare ${item.name} dalla dispensa?',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text(
+                          'Annulla',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          onDelete();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('${item.name} eliminato!'),
+                              backgroundColor: AppColors.error,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.error,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'Elimina',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  child: const Icon(
-                    Icons.delete_outline,
-                    size: 18,
+                );
+              },
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppColors.error.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Center(
+                  child: Image.asset(
+                    'assets/icons/actions/elimina.png',
+                    width: 18,
+                    height: 18,
                     color: AppColors.error,
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

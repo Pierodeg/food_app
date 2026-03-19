@@ -146,9 +146,13 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         color: AppColors.profileColor.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(
-                        Icons.person,
-                        color: AppColors.profileColor,
+                      child: Center(
+                        child: Image.asset(
+                          'assets/icons/nav/profilo.png',
+                          width: 22,
+                          height: 22,
+                          color: AppColors.profileColor,
+                        ),
                       ),
                     ),
                 error: (_, __) => const SizedBox.shrink(),
