@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
-/// Widget riutilizzabile per mostrare un'icona SVG dall'asset path.
+/// Widget riutilizzabile per mostrare un'icona PNG dall'asset path.
 ///
 /// Esempio:
 ///   AppIcon(AppIcons.calorie, size: 20, color: AppColors.caloriesColor)
@@ -19,14 +18,19 @@ class AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SvgPicture.asset(
+    final image = Image.asset(
       path,
       width: size,
       height: size,
-      colorFilter:
-          color != null
-              ? ColorFilter.mode(color!, BlendMode.srcIn)
-              : null,
+      fit: BoxFit.contain,
     );
+
+    if (color != null) {
+      return ColorFiltered(
+        colorFilter: ColorFilter.mode(color!, BlendMode.srcIn),
+        child: image,
+      );
+    }
+    return image;
   }
 }

@@ -328,13 +328,13 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
 
                             // ── Impostazioni ───────────────────────────────
                             _DrawerTile(
-                              icon: Icons.notifications_outlined,
+                              iconPath: AppIcons.notifiche,
                               label: 'Notifiche',
                               color: AppColors.mealPlanColor,
                               onTap: () {},
                             ),
                             _DrawerTile(
-                              icon: Icons.language,
+                              iconPath: AppIcons.lingua,
                               label: 'Lingua',
                               color: AppColors.pantryColor,
                               trailing: 'Italiano',
@@ -369,8 +369,9 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                                     const EdgeInsets.only(left: 4, bottom: 10),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.history,
-                                        size: 14,
+                                    Image.asset('assets/icons/actions/aggiorna.png',
+                                        width: 14,
+                                        height: 14,
                                         color: AppColors.textDisabled),
                                     const SizedBox(width: 6),
                                     Text(
@@ -470,10 +471,10 @@ class _PremiumBanner extends StatelessWidget {
             ),
           ],
         ),
-        child: const Row(
+        child: Row(
           children: [
-            Icon(Icons.star_rounded, color: Colors.white, size: 28),
-            SizedBox(width: 12),
+            Image.asset('assets/icons/actions/premium.png', width: 28, height: 28, color: Colors.white),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -521,11 +522,10 @@ class _PremiumBadge extends StatelessWidget {
           width: 1.5,
         ),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.verified_rounded,
-              color: AppColors.homeColor, size: 28),
-          SizedBox(width: 12),
+          Image.asset('assets/icons/actions/premium.png', width: 28, height: 28, color: AppColors.homeColor),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -576,7 +576,7 @@ class _LogoutButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
         ),
-        icon: const Icon(Icons.logout, color: Colors.white),
+        icon: Image.asset('assets/icons/actions/logout.png', width: 20, height: 20, color: Colors.white),
         label: const Text(
           'Logout',
           style: TextStyle(
@@ -669,14 +669,14 @@ class _BackupButton extends StatelessWidget {
 }
 
 class _DrawerTile extends StatelessWidget {
-  final IconData icon;
+  final String iconPath;
   final String label;
   final Color color;
   final String? trailing;
   final VoidCallback onTap;
 
   const _DrawerTile({
-    required this.icon,
+    required this.iconPath,
     required this.label,
     required this.color,
     required this.onTap,
@@ -709,7 +709,9 @@ class _DrawerTile extends StatelessWidget {
                 color: color.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: color, size: 20),
+              child: Center(
+                child: Image.asset(iconPath, width: 20, height: 20, color: color),
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
