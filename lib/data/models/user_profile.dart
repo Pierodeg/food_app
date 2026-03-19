@@ -6,6 +6,7 @@ class UserProfile {
   final NutritionalGoals goals;
   final bool isPremium;
   final DateTime createdAt;
+  final int avatarIndex;
 
   UserProfile({
     required this.id,
@@ -15,6 +16,7 @@ class UserProfile {
     required this.goals,
     required this.isPremium,
     required this.createdAt,
+    this.avatarIndex = 0,
   });
 
   factory UserProfile.fromMap(Map<String, dynamic> map, String fallbackId) {
@@ -27,6 +29,7 @@ class UserProfile {
           (map['goals'] as Map?)?.cast<String, dynamic>() ?? {}),
       isPremium: map['isPremium'] ?? false,
       createdAt: _parseDate(map['createdAt']),
+      avatarIndex: (map['avatarIndex'] as int?) ?? 0,
     );
   }
 
@@ -39,6 +42,7 @@ class UserProfile {
       'goals': goals.toMap(),
       'isPremium': isPremium,
       'createdAt': createdAt.toIso8601String(),
+      'avatarIndex': avatarIndex,
     };
   }
 
@@ -47,6 +51,7 @@ class UserProfile {
     String? photoUrl,
     NutritionalGoals? goals,
     bool? isPremium,
+    int? avatarIndex,
   }) {
     return UserProfile(
       id: id,
@@ -56,6 +61,7 @@ class UserProfile {
       goals: goals ?? this.goals,
       isPremium: isPremium ?? this.isPremium,
       createdAt: createdAt,
+      avatarIndex: avatarIndex ?? this.avatarIndex,
     );
   }
 

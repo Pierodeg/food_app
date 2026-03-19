@@ -43,7 +43,6 @@ dependencies:
   flutter_dotenv: ^5.1.0
 
   # UI
-  flutter_svg: ^2.0.10+1
   cached_network_image: ^3.3.1
   mobile_scanner: ^5.2.3
 
@@ -75,6 +74,7 @@ flutter:
     - assets/icons/recipes/
     - assets/icons/profile/
     - assets/icons/general/
+    - assets/icons/placeholder.png
   fonts:
     - family: Poppins
       fonts:

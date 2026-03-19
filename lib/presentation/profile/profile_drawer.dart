@@ -143,6 +143,87 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
     }
   }
 
+  void _showAvatarPicker(int currentIndex) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Scegli avatar',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: List.generate(4, (i) {
+                final isSelected = currentIndex == i;
+                return GestureDetector(
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    final actions = ref.read(profileActionsProvider);
+                    final profile =
+                        ref.read(profileProvider).valueOrNull;
+                    if (profile == null) return;
+                    await actions
+                        .updateProfile(profile.copyWith(avatarIndex: i));
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      gradient: isSelected
+                          ? AppColors.profileGradient
+                          : null,
+                      color: isSelected ? null : AppColors.surfaceSecondary,
+                      borderRadius: BorderRadius.circular(20),
+                      border: isSelected
+                          ? Border.all(
+                              color: AppColors.profileColor,
+                              width: 2.5,
+                            )
+                          : null,
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: AppColors.profileColor
+                                    .withOpacity(0.35),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Center(
+                      child: AppIcon(
+                        AppIcons.avatarByIndex(i),
+                        size: 44,
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(profileProvider);
@@ -180,8 +261,7 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: const Center(
-                              child: AppIcon(AppIcons.avatar,
-                                  size: 32, color: Colors.white),
+                              child: AppIcon(AppIcons.avatar, size: 36),
                             ),
                           ),
                           const SizedBox(width: 16),
@@ -218,26 +298,54 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Row(
                       children: [
-                        Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.profileGradient,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Center(
-                            child: profile.name.isNotEmpty
-                                ? Text(
-                                    profile.name[0].toUpperCase(),
-                                    style: const TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white,
+                        // Avatar cliccabile
+                        GestureDetector(
+                          onTap: () => _showAvatarPicker(profile.avatarIndex),
+                          child: Stack(
+                            children: [
+                              Container(
+                                width: 72,
+                                height: 72,
+                                decoration: BoxDecoration(
+                                  gradient: AppColors.profileGradient,
+                                  borderRadius: BorderRadius.circular(22),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.profileColor
+                                          .withOpacity(0.35),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
                                     ),
-                                  )
-                                : const AppIcon(AppIcons.avatar,
-                                    size: 32, color: Colors.white),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: AppIcon(
+                                    AppIcons.avatarByIndex(profile.avatarIndex),
+                                    size: 48,
+                                  ),
+                                ),
+                              ),
+                              // Badge modifica in basso a destra
+                              Positioned(
+                                right: 0,
+                                bottom: 0,
+                                child: Container(
+                                  width: 22,
+                                  height: 22,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surface,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: AppColors.divider,
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Center(
+                                    child: AppIcon(AppIcons.modifica, size: 13),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -276,18 +384,27 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                                       : AppColors.surfaceSecondary,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: Text(
-                                  profile.isPremium
-                                      ? '⭐ Premium'
-                                      : 'Gratuito',
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: profile.isPremium
-                                        ? Colors.white
-                                        : AppColors.textSecondary,
-                                  ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (profile.isPremium) ...[
+                                      AppIcon(AppIcons.premiumIcon, size: 12),
+                                      const SizedBox(width: 4),
+                                    ],
+                                    Text(
+                                      profile.isPremium
+                                          ? 'Premium'
+                                          : 'Gratuito',
+                                      style: TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: profile.isPremium
+                                            ? Colors.white
+                                            : AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -328,13 +445,13 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
 
                             // ── Impostazioni ───────────────────────────────
                             _DrawerTile(
-                              icon: Icons.notifications_outlined,
+                              iconPath: AppIcons.notifiche,
                               label: 'Notifiche',
                               color: AppColors.mealPlanColor,
                               onTap: () {},
                             ),
                             _DrawerTile(
-                              icon: Icons.language,
+                              iconPath: AppIcons.lingua,
                               label: 'Lingua',
                               color: AppColors.pantryColor,
                               trailing: 'Italiano',
@@ -369,9 +486,8 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                                     const EdgeInsets.only(left: 4, bottom: 10),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.history,
-                                        size: 14,
-                                        color: AppColors.textDisabled),
+                                    AppIcon(AppIcons.aggiorna,
+                                        size: 14),
                                     const SizedBox(width: 6),
                                     Text(
                                       'Ultimo backup: ${DateFormat('dd/MM/yyyy HH:mm').format(_lastBackupDate!)}',
@@ -470,16 +586,16 @@ class _PremiumBanner extends StatelessWidget {
             ),
           ],
         ),
-        child: const Row(
+        child: Row(
           children: [
-            Icon(Icons.star_rounded, color: Colors.white, size: 28),
-            SizedBox(width: 12),
-            Expanded(
+            AppIcon(AppIcons.premiumIcon, size: 28),
+            const SizedBox(width: 12),
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Passa a Premium ⭐',
+                    'Passa a Premium',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 15,
@@ -498,7 +614,7 @@ class _PremiumBanner extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.arrow_forward_ios_rounded,
+            const Icon(Icons.arrow_forward_ios_rounded,
                 color: Colors.white70, size: 16),
           ],
         ),
@@ -521,17 +637,16 @@ class _PremiumBadge extends StatelessWidget {
           width: 1.5,
         ),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.verified_rounded,
-              color: AppColors.homeColor, size: 28),
-          SizedBox(width: 12),
-          Expanded(
+          AppIcon(AppIcons.premiumIcon, size: 28),
+          const SizedBox(width: 12),
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Piano Premium attivo ✅',
+                  'Piano Premium attivo',
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 15,
@@ -564,7 +679,7 @@ class _LogoutButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      child: ElevatedButton.icon(
+      child: ElevatedButton(
         onPressed: () {
           Navigator.pop(context);
           ref.read(authProvider.notifier).signOut();
@@ -576,15 +691,21 @@ class _LogoutButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
         ),
-        icon: const Icon(Icons.logout, color: Colors.white),
-        label: const Text(
-          'Logout',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontWeight: FontWeight.w700,
-            fontSize: 16,
-            color: Colors.white,
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AppIcon(AppIcons.logout, size: 20),
+            const SizedBox(width: 10),
+            const Text(
+              'Logout',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                color: Colors.white,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -669,14 +790,14 @@ class _BackupButton extends StatelessWidget {
 }
 
 class _DrawerTile extends StatelessWidget {
-  final IconData icon;
+  final String iconPath;
   final String label;
   final Color color;
   final String? trailing;
   final VoidCallback onTap;
 
   const _DrawerTile({
-    required this.icon,
+    required this.iconPath,
     required this.label,
     required this.color,
     required this.onTap,
@@ -709,7 +830,9 @@ class _DrawerTile extends StatelessWidget {
                 color: color.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: color, size: 20),
+              child: Center(
+                child: AppIcon(iconPath, size: 20),
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(

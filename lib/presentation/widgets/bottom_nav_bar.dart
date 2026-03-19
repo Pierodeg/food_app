@@ -48,27 +48,32 @@ class _MainScreenState extends ConsumerState<MainScreen>
       label: 'Dispensa',
       iconPath: AppIcons.navDispensa,
       gradient: AppColors.pantryGradient,
+      inactiveColor: AppColors.pantryColor,
     ),
     _NavItem(
       label: 'Ricette',
       iconPath: AppIcons.navRicette,
       gradient: AppColors.recipeGradient,
+      inactiveColor: AppColors.recipeColor,
     ),
     _NavItem(
       label: 'Home',
       iconPath: AppIcons.navHome,
       gradient: AppColors.homeGradient,
+      inactiveColor: AppColors.homeColor,
       isCenter: true,
     ),
     _NavItem(
       label: 'Piano',
       iconPath: AppIcons.navPianoPasti,
       gradient: AppColors.mealPlanGradient,
+      inactiveColor: AppColors.mealPlanColor,
     ),
     _NavItem(
       label: 'Spesa',
       iconPath: AppIcons.navSpesa,
       gradient: AppColors.shoppingGradient,
+      inactiveColor: AppColors.shoppingColor,
     ),
   ];
 
@@ -127,17 +132,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         ],
                       ),
                       child: Center(
-                        child: profile?.name.isNotEmpty == true
-                            ? Text(
-                                profile!.name[0].toUpperCase(),
-                                style: const TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const AppIcon(AppIcons.avatar, size: 22, color: Colors.white),
+                        child: AppIcon(
+                              AppIcons.avatarByIndex(profile?.avatarIndex ?? 0),
+                              size: 28,
+                            ),
                       ),
                     ),
                 loading:
@@ -219,7 +217,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
             child: AppIcon(
               item.iconPath,
               size: 28,
-              color: isActive ? Colors.white : AppColors.textDisabled,
             ),
           ),
         ),
@@ -245,7 +242,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
             AppIcon(
               item.iconPath,
               size: 22,
-              color: isActive ? Colors.white : AppColors.textDisabled,
             ),
             if (isActive) ...[
               const SizedBox(width: 6),
@@ -270,12 +266,14 @@ class _NavItem {
   final String label;
   final String iconPath;
   final LinearGradient gradient;
+  final Color inactiveColor;
   final bool isCenter;
 
   _NavItem({
     required this.label,
     required this.iconPath,
     required this.gradient,
+    required this.inactiveColor,
     this.isCenter = false,
   });
 }
