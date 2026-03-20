@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../data/models/food_item.dart';
 import '../data/models/shopping_item.dart';
 import '../data/repositories/shopping_repository.dart';
-import '../data/services/inran_database.dart';
 import 'auth_provider.dart';
 import 'pantry_provider.dart';
 
@@ -34,12 +32,9 @@ class ShoppingActions {
 
   Future<void> addItem(ShoppingItem item) => _repository.addItem(item);
 
-  Future<void> checkItem(ShoppingItem item) async {
-    final nutrients = InranDatabase.getNutrients(item.name) ??
-        Nutrients(calories: 0, proteins: 0, carbs: 0, fats: 0, fiber: 0);
-    return _repository.checkItem(item, nutrients);
-  }
+  Future<void> checkItem(ShoppingItem item) => _repository.checkItem(item);
 
   Future<void> deleteItem(String id) => _repository.deleteItem(id);
   Future<void> clearChecked() => _repository.clearChecked();
+  Future<void> confirmToPantry() => _repository.confirmCheckedToPantry();
 }

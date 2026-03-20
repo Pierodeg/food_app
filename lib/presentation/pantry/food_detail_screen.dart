@@ -349,7 +349,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppIcon(iconPath, size: 14, color: color),
+              AppIcon(iconPath, size: 14),
               const SizedBox(width: 6),
               Text(
                 '$label · ${_formatDate(_item.expiryDate!)}',
@@ -390,7 +390,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 40),
-                      AppIcon(_getCategoryIcon(_item.category), size: 72, color: Colors.white),
+                      AppIcon(_getCategoryIcon(_item.category), size: 72),
                       Text(
                         _item.name,
                         style: const TextStyle(
@@ -607,7 +607,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
                         children: [
                           const Row(
                             children: [
-                              AppIcon(AppIcons.ai, size: 20, color: AppColors.textPrimary),
+                              AppIcon(AppIcons.ai, size: 20),
                               SizedBox(width: 8),
                               Text(
                                 'Si abbina bene con',
@@ -686,7 +686,7 @@ class _NutrientField extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
           child: Center(
-            child: AppIcon(icon, size: 18, color: color),
+            child: AppIcon(icon, size: 18),
           ),
         ),
         const SizedBox(width: 12),
@@ -792,7 +792,7 @@ class _NutrientCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              AppIcon(icon, size: 18, color: color),
+              AppIcon(icon, size: 18),
               const SizedBox(width: 6),
               Text(
                 label,

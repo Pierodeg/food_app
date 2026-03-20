@@ -50,7 +50,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
                   children: [
                     const Row(
                       children: [
-                        AppIcon(AppIcons.chef, size: 26, color: Colors.white),
+                        AppIcon(AppIcons.chef, size: 26),
                         SizedBox(width: 8),
                         Text(
                           'Le tue Ricette',
@@ -121,7 +121,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const AppIcon(AppIcons.chef, size: 64, color: AppColors.textDisabled),
+                        const AppIcon(AppIcons.chef, size: 64),
                         const SizedBox(height: 16),
                         Text(
                           recipes.isEmpty
@@ -264,7 +264,7 @@ class _SpeedDialFabState extends State<_SpeedDialFab>
                 },
                 backgroundColor: AppColors.mealPlanColor,
                 elevation: 4,
-                icon: const AppIcon(AppIcons.ai, size: 18, color: Colors.white),
+                icon: const AppIcon(AppIcons.ai, size: 18),
                 label: const Text(
                   'Genera con AI',
                   style: TextStyle(
@@ -298,7 +298,7 @@ class _SpeedDialFabState extends State<_SpeedDialFab>
                 },
                 backgroundColor: AppColors.recipeColor,
                 elevation: 4,
-                icon: Image.asset('assets/icons/actions/modifica.png', width: 18, height: 18, color: Colors.white),
+                icon: Image.asset('assets/icons/actions/modifica.png', width: 18, height: 18),
                 label: const Text(
                   'Crea da zero',
                   style: TextStyle(
@@ -322,7 +322,7 @@ class _SpeedDialFabState extends State<_SpeedDialFab>
           child: AnimatedRotation(
             turns: _isOpen ? 0.125 : 0,
             duration: const Duration(milliseconds: 250),
-            child: Image.asset('assets/icons/actions/aggiungi.png', width: 28, height: 28, color: Colors.white),
+            child: Image.asset('assets/icons/actions/aggiungi.png', width: 28, height: 28),
           ),
         ),
       ],
@@ -346,14 +346,15 @@ class _RecipeCard extends StatelessWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text(
           'Conferma eliminazione',
-          style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700),
+          style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, color: AppColors.textPrimary),
         ),
         content: const Text(
           'Sei sicuro di voler eliminare questa ricetta?',
-          style: TextStyle(fontFamily: 'Poppins'),
+          style: TextStyle(fontFamily: 'Poppins', color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -421,7 +422,7 @@ class _RecipeCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  const AppIcon(AppIcons.chef, size: 32, color: Colors.white70),
+                  const AppIcon(AppIcons.chef, size: 32),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -454,12 +455,10 @@ class _RecipeCard extends StatelessWidget {
                     onPressed: () => _confirmDelete(context, onDelete),
                     icon: Image.asset(
                       'assets/icons/actions/elimina.png',
-                      width: 20,
-                      height: 20,
-                      color: Colors.white70,
+                      width: 26,
+                      height: 26,
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: Colors.white.withOpacity(0.15),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),

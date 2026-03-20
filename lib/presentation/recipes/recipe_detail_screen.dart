@@ -29,7 +29,7 @@ class RecipeDetailScreen extends ConsumerWidget {
             ),
             actions: [
               IconButton(
-                icon: Image.asset('assets/icons/actions/elimina.png', width: 24, height: 24, color: Colors.white),
+                icon: Image.asset('assets/icons/actions/elimina.png', width: 24, height: 24),
                 onPressed: () async {
                   await ref
                       .read(recipeActionsProvider)
@@ -48,7 +48,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 40),
-                      const AppIcon(AppIcons.chef, size: 64, color: Colors.white),
+                      const AppIcon(AppIcons.chef, size: 64),
                       Text(
                         recipe.name,
                         style: const TextStyle(
@@ -125,7 +125,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                   // Ingredienti
                   const Row(
                     children: [
-                      AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.recipeColor),
+                      AppIcon(AppIcons.ingredienti, size: 20),
                       SizedBox(width: 8),
                       Text(
                         'Ingredienti',
@@ -183,7 +183,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                   if (recipe.steps.isNotEmpty) ...[
                     const Row(
                       children: [
-                        AppIcon(AppIcons.passaggi, size: 20, color: AppColors.recipeColor),
+                        AppIcon(AppIcons.passaggi, size: 20),
                         SizedBox(width: 8),
                         Text(
                           'Preparazione',
@@ -242,7 +242,7 @@ class _NutrientCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            AppIcon(icon, size: 20, color: color),
+            AppIcon(icon, size: 20),
             const SizedBox(height: 4),
             Text(
               value,

@@ -4,7 +4,9 @@ import 'package:uuid/uuid.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_icons.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../data/models/food_item.dart';
 import '../../data/models/shopping_item.dart';
+import '../../data/services/inran_database.dart';
 import '../../providers/shopping_provider.dart';
 import '../pantry/barcode_scanner_screen.dart';
 
@@ -30,6 +32,7 @@ class _AddShoppingSheetState extends ConsumerState<_AddShoppingSheet> {
   final _quantityController = TextEditingController();
   String _selectedCategory = 'Altro';
   String _selectedUnit = 'pz';
+  List<FoodItem> _suggestions = [];
 
   final List<String> _categories = [
     'Carne', 'Pesce', 'Verdure', 'Frutta',
@@ -43,6 +46,23 @@ class _AddShoppingSheetState extends ConsumerState<_AddShoppingSheet> {
     _nameController.dispose();
     _quantityController.dispose();
     super.dispose();
+  }
+
+  void _onNameChanged(String query) {
+    if (query.trim().length < 2) {
+      setState(() => _suggestions = []);
+      return;
+    }
+    final results = InranDatabase.searchByName(query.trim());
+    setState(() => _suggestions = results.take(6).toList());
+  }
+
+  void _selectSuggestion(FoodItem item) {
+    _nameController.text = item.name;
+    setState(() {
+      _suggestions = [];
+      if (item.category.isNotEmpty) _selectedCategory = item.category;
+    });
   }
 
   Future<void> _addItem() async {
@@ -128,7 +148,7 @@ class _AddShoppingSheetState extends ConsumerState<_AddShoppingSheet> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Center(
-                    child: AppIcon(AppIcons.carrello, size: 20, color: Colors.white),
+                    child: AppIcon(AppIcons.carrello, size: 20),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -180,13 +200,14 @@ class _AddShoppingSheetState extends ConsumerState<_AddShoppingSheet> {
             ),
             const SizedBox(height: 20),
 
-            // Nome
+            // Nome con ricerca intelligente
             TextField(
               controller: _nameController,
+              onChanged: _onNameChanged,
               style: const TextStyle(fontFamily: 'Poppins'),
               decoration: InputDecoration(
-                hintText: 'Nome prodotto...',
-                prefixIcon: const Icon(Icons.shopping_bag_outlined),
+                hintText: 'Cerca prodotto...',
+                prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: AppColors.background,
                 border: OutlineInputBorder(
@@ -195,6 +216,64 @@ class _AddShoppingSheetState extends ConsumerState<_AddShoppingSheet> {
                 ),
               ),
             ),
+
+            // Suggerimenti ricerca
+            if (_suggestions.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(top: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: _suggestions.map((item) {
+                    return InkWell(
+                      onTap: () => _selectSuggestion(item),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 10),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.local_grocery_store_outlined,
+                                size: 16, color: AppColors.shoppingColor),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                item.name,
+                                style: const TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            if (item.category.isNotEmpty)
+                              Text(
+                                item.category,
+                                style: const TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 11,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+
             const SizedBox(height: 12),
 
             // Quantità + Unità

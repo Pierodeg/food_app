@@ -226,7 +226,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
                 const _SectionTitle(title: 'Ingredienti'),
                 TextButton.icon(
                   onPressed: _addIngredient,
-                  icon: Image.asset('assets/icons/actions/aggiungi.png', width: 18, height: 18, color: AppColors.recipeColor),
+                  icon: Image.asset('assets/icons/actions/aggiungi.png', width: 18, height: 18),
                   label: const Text(
                     'Aggiungi',
                     style: TextStyle(
@@ -260,7 +260,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
                 const _SectionTitle(title: 'Fasi Preparazione'),
                 TextButton.icon(
                   onPressed: _addStep,
-                  icon: Image.asset('assets/icons/actions/aggiungi.png', width: 18, height: 18, color: AppColors.recipeColor),
+                  icon: Image.asset('assets/icons/actions/aggiungi.png', width: 18, height: 18),
                   label: const Text(
                     'Aggiungi',
                     style: TextStyle(
@@ -326,7 +326,6 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
                     'assets/icons/actions/aggiungi.png',
                     width: 28,
                     height: 28,
-                    color: AppColors.recipeColor,
                   ),
                 ),
               ],
@@ -441,7 +440,7 @@ class _EmptyState extends StatelessWidget {
       ),
       child: Column(
         children: [
-          AppIcon(icon, size: 32, color: AppColors.textDisabled),
+          AppIcon(icon, size: 32),
           const SizedBox(height: 8),
           Text(
             text,
@@ -499,7 +498,7 @@ class _IngredientTile extends StatelessWidget {
           const SizedBox(width: 8),
           GestureDetector(
             onTap: onDelete,
-            child: Image.asset('assets/icons/actions/cancella.png', width: 18, height: 18, color: AppColors.textDisabled),
+            child: Image.asset('assets/icons/actions/cancella.png', width: 18, height: 18),
           ),
         ],
       ),
@@ -574,7 +573,7 @@ class _StepTile extends StatelessWidget {
           ),
           GestureDetector(
             onTap: onDelete,
-            child: Image.asset('assets/icons/actions/cancella.png', width: 18, height: 18, color: AppColors.textDisabled),
+            child: Image.asset('assets/icons/actions/cancella.png', width: 18, height: 18),
           ),
         ],
       ),

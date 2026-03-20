@@ -34,7 +34,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
         onGoToRecipes: () => setState(() => _currentIndex = 1),
         onGoToPantry: () {
           ref.read(pantryInitialFilterProvider.notifier).state =
-              '⚠️ In scadenza';
+              'In scadenza';
           setState(() => _currentIndex = 0);
         },
       ),

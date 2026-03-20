@@ -28,7 +28,7 @@ class NutrientChip extends StatelessWidget {
         ),
         child: Column(
           children: [
-            AppIcon(icon, size: 14, color: color),
+            AppIcon(icon, size: 14),
             Text(
               value,
               style: TextStyle(

@@ -141,7 +141,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                       ),
                       child: const Center(
                         child: AppIcon(AppIcons.verdure,
-                            size: 20, color: Colors.white),
+                            size: 20),
                       ),
                     ),
                     const SizedBox(width: 12),

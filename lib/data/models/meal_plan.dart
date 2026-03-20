@@ -1,5 +1,4 @@
 import 'food_item.dart';
-import '../../core/constants/app_icons.dart';
 
 class MealPlan {
   final String id;
@@ -99,7 +98,7 @@ class DayPlan {
 
 class Meal {
   final String id;
-  final MealType type;
+  final String type; // slot ID (e.g. 'breakfast', 'lunch', or custom UUID)
   final List<MealItem> items;
 
   Meal({
@@ -111,7 +110,7 @@ class Meal {
   factory Meal.fromMap(Map<String, dynamic> map) {
     return Meal(
       id: map['id'] ?? '',
-      type: MealType.fromString(map['type'] ?? 'lunch'),
+      type: map['type'] as String? ?? 'lunch',
       items: (map['items'] as List<dynamic>? ?? [])
           .map((i) => MealItem.fromMap((i as Map).cast<String, dynamic>()))
           .toList(),
@@ -121,7 +120,7 @@ class Meal {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'type': type.value,
+      'type': type,
       'items': items.map((i) => i.toMap()).toList(),
     };
   }
@@ -191,29 +190,6 @@ class MealItem {
       'foodId': foodId,
       'recipeId': recipeId,
     };
-  }
-}
-
-// Tipi di pasto
-enum MealType {
-  breakfast('breakfast', 'Colazione', AppIcons.colazione),
-  morningSnack('morning_snack', 'Spuntino mattina', AppIcons.spuntinoMattina),
-  lunch('lunch', 'Pranzo', AppIcons.pranzo),
-  afternoonSnack(
-      'afternoon_snack', 'Spuntino pomeriggio', AppIcons.spuntinoPomeriggio),
-  dinner('dinner', 'Cena', AppIcons.cena);
-
-  final String value;
-  final String label;
-  final String icon;
-
-  const MealType(this.value, this.label, this.icon);
-
-  static MealType fromString(String value) {
-    return MealType.values.firstWhere(
-      (e) => e.value == value,
-      orElse: () => MealType.lunch,
-    );
   }
 }
 

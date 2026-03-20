@@ -70,7 +70,7 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Center(
-                    child: AppIcon(AppIcons.ai, size: 22, color: Colors.white),
+                    child: AppIcon(AppIcons.ai, size: 22),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -188,7 +188,7 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
                                   if (isSelected)
                                     Padding(
                                       padding: const EdgeInsets.only(right: 4),
-                                      child: Image.asset('assets/icons/actions/conferma.png', width: 14, height: 14, color: Colors.white),
+                                      child: Image.asset('assets/icons/actions/conferma.png', width: 14, height: 14),
                                     ),
                                   Text(
                                     item.name,

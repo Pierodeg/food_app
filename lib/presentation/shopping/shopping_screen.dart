@@ -42,7 +42,7 @@ class ShoppingScreen extends ConsumerWidget {
                   children: [
                     const Row(
                       children: [
-                        AppIcon(AppIcons.carrello, size: 26, color: Colors.white),
+                        AppIcon(AppIcons.carrello, size: 26),
                         SizedBox(width: 8),
                         Text(
                           'Lista della Spesa',
@@ -57,8 +57,7 @@ class ShoppingScreen extends ConsumerWidget {
                     ),
                     shoppingAsync.when(
                       data: (items) {
-                        final unchecked =
-                            items.where((i) => !i.checked).length;
+                        final unchecked = items.where((i) => !i.checked).length;
                         return Text(
                           unchecked == 0
                               ? 'Lista completata!'
@@ -88,7 +87,7 @@ class ShoppingScreen extends ConsumerWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        AppIcon(AppIcons.carrello, size: 64, color: AppColors.textDisabled),
+                        AppIcon(AppIcons.carrello, size: 64),
                         SizedBox(height: 16),
                         Text(
                           'Lista vuota!',
@@ -114,10 +113,8 @@ class ShoppingScreen extends ConsumerWidget {
                 );
               }
 
-              final unchecked =
-                  items.where((i) => !i.checked).toList();
-              final checked =
-                  items.where((i) => i.checked).toList();
+              final unchecked = items.where((i) => !i.checked).toList();
+              final checked = items.where((i) => i.checked).toList();
 
               return SliverPadding(
                 padding: const EdgeInsets.all(16),
@@ -137,24 +134,26 @@ class ShoppingScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      ...unchecked.map((item) => _ShoppingItemCard(
-                            item: item,
-                            onCheck: () => ref
-                                .read(shoppingActionsProvider)
-                                .checkItem(item),
-                            onDelete: () => ref
-                                .read(shoppingActionsProvider)
-                                .deleteItem(item.id),
-                          )),
+                      ...unchecked.map(
+                        (item) => _ShoppingItemCard(
+                          item: item,
+                          onCheck:
+                              () => ref
+                                  .read(shoppingActionsProvider)
+                                  .checkItem(item),
+                          onDelete:
+                              () => ref
+                                  .read(shoppingActionsProvider)
+                                  .deleteItem(item.id),
+                        ),
+                      ),
                     ],
 
                     if (checked.isNotEmpty) ...[
                       Padding(
-                        padding: const EdgeInsets.only(
-                            top: 16, bottom: 12),
+                        padding: const EdgeInsets.only(top: 16, bottom: 8),
                         child: Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
                               'ACQUISTATI',
@@ -167,9 +166,11 @@ class ShoppingScreen extends ConsumerWidget {
                               ),
                             ),
                             GestureDetector(
-                              onTap: () => ref
-                                  .read(shoppingActionsProvider)
-                                  .clearChecked(),
+                              onTap:
+                                  () =>
+                                      ref
+                                          .read(shoppingActionsProvider)
+                                          .clearChecked(),
                               child: const Text(
                                 'Svuota',
                                 style: TextStyle(
@@ -183,15 +184,68 @@ class ShoppingScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      ...checked.map((item) => _ShoppingItemCard(
-                            item: item,
-                            onCheck: () => ref
-                                .read(shoppingActionsProvider)
-                                .checkItem(item),
-                            onDelete: () => ref
-                                .read(shoppingActionsProvider)
-                                .deleteItem(item.id),
-                          )),
+                      // Pulsante conferma → dispensa
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () async {
+                              await ref
+                                  .read(shoppingActionsProvider)
+                                  .confirmToPantry();
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: const Text(
+                                      'Prodotti aggiunti alla dispensa!',
+                                    ),
+                                    backgroundColor: AppColors.pantryColor,
+                                    behavior: SnackBarBehavior.floating,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                            icon: Image.asset(
+                              'assets/icons/actions/salva.png',
+                              width: 18,
+                              height: 18,
+                            ),
+                            label: const Text(
+                              'Conferma e aggiungi alla dispensa',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                fontSize: 13,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.pantryColor,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      ...checked.map(
+                        (item) => _ShoppingItemCard(
+                          item: item,
+                          onCheck:
+                              () => ref
+                                  .read(shoppingActionsProvider)
+                                  .checkItem(item),
+                          onDelete:
+                              () => ref
+                                  .read(shoppingActionsProvider)
+                                  .deleteItem(item.id),
+                        ),
+                      ),
                     ],
 
                     const SizedBox(height: 80),
@@ -199,50 +253,53 @@ class ShoppingScreen extends ConsumerWidget {
                 ),
               );
             },
-            loading: () => const SliverFillRemaining(
-              child: Center(child: CircularProgressIndicator()),
-            ),
-            error: (_, __) => const SliverFillRemaining(
-              child: Center(child: Text('Errore nel caricamento')),
-            ),
+            loading:
+                () => const SliverFillRemaining(
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+            error:
+                (_, __) => const SliverFillRemaining(
+                  child: Center(child: Text('Errore nel caricamento')),
+                ),
           ),
         ],
       ),
 
       // Due FAB: scanner + aggiungi
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          // FAB scanner barcode
           FloatingActionButton(
             heroTag: 'barcode_shopping',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const BarcodeScannerScreen(
-                  mode: ScannerMode.shopping,
+            onPressed:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder:
+                        (_) => const BarcodeScannerScreen(
+                          mode: ScannerMode.shopping,
+                        ),
+                  ),
                 ),
-              ),
-            ),
             backgroundColor: AppColors.shoppingColor.withOpacity(0.85),
             elevation: 4,
-            child: Image.asset('assets/icons/actions/scansiona.png', width: 24, height: 24, color: Colors.white),
+            child: Image.asset(
+              'assets/icons/actions/scansiona.png',
+              width: 24,
+              height: 24,
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(width: 12),
           // FAB aggiungi manuale
-          FloatingActionButton.extended(
+          FloatingActionButton(
             heroTag: 'add_shopping',
             onPressed: () => showAddShoppingSheet(context),
             backgroundColor: AppColors.shoppingColor,
             elevation: 4,
-            icon: Image.asset('assets/icons/actions/aggiungi.png', width: 24, height: 24, color: Colors.white),
-            label: const Text(
-              'Aggiungi',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
+            child: Image.asset(
+              'assets/icons/actions/aggiungi.png',
+              width: 24,
+              height: 24,
             ),
           ),
         ],
@@ -262,70 +319,21 @@ class _ShoppingItemCard extends StatelessWidget {
     required this.onDelete,
   });
 
-  Future<void> _confirmDelete(BuildContext context, VoidCallback onDeleteFn) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Conferma eliminazione',
-          style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700),
-        ),
-        content: const Text(
-          'Sei sicuro di voler eliminare questo elemento?',
-          style: TextStyle(fontFamily: 'Poppins'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'Annulla',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text(
-              'Elimina',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirm == true) onDeleteFn();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: item.checked ? AppColors.background : AppColors.surface,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: item.checked
-            ? []
-            : [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -338,24 +346,22 @@ class _ShoppingItemCard extends StatelessWidget {
               height: 28,
               decoration: BoxDecoration(
                 gradient: item.checked ? AppColors.shoppingGradient : null,
-                border: item.checked
-                    ? null
-                    : Border.all(
-                        color: AppColors.shoppingColor,
-                        width: 2,
-                      ),
+                border:
+                    item.checked
+                        ? null
+                        : Border.all(color: AppColors.shoppingColor, width: 2),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: item.checked
-                  ? Center(
-                      child: Image.asset(
-                        'assets/icons/actions/conferma.png',
-                        width: 18,
-                        height: 18,
-                        color: Colors.white,
-                      ),
-                    )
-                  : null,
+              child:
+                  item.checked
+                      ? Center(
+                        child: Image.asset(
+                          'assets/icons/actions/conferma.png',
+                          width: 18,
+                          height: 18,
+                        ),
+                      )
+                      : null,
             ),
           ),
           const SizedBox(width: 14),
@@ -371,9 +377,10 @@ class _ShoppingItemCard extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: item.checked
-                        ? AppColors.textDisabled
-                        : AppColors.textPrimary,
+                    color:
+                        item.checked
+                            ? AppColors.textDisabled
+                            : AppColors.textPrimary,
                     decoration:
                         item.checked ? TextDecoration.lineThrough : null,
                   ),
@@ -383,9 +390,10 @@ class _ShoppingItemCard extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 12,
-                    color: item.checked
-                        ? AppColors.textDisabled
-                        : AppColors.textSecondary,
+                    color:
+                        item.checked
+                            ? AppColors.textDisabled
+                            : AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -415,7 +423,7 @@ class _ShoppingItemCard extends StatelessWidget {
 
           // Bottone elimina
           IconButton(
-            onPressed: () => _confirmDelete(context, onDelete),
+            onPressed: onDelete,
             icon: Image.asset(
               'assets/icons/actions/elimina.png',
               width: 20,

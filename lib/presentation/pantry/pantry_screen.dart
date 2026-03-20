@@ -21,7 +21,7 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
 
   final List<String> _categories = [
     'Tutti',
-    '⚠️ In scadenza',
+    'In scadenza',
     'Carne',
     'Pesce',
     'Verdure',
@@ -32,6 +32,36 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
     'Spezie',
     'Altro',
   ];
+
+  String _categoryIcon(String cat) {
+    switch (cat) {
+      case 'Carne': return AppIcons.carne;
+      case 'Pesce': return AppIcons.pesce;
+      case 'Verdure': return AppIcons.verdure;
+      case 'Frutta': return AppIcons.frutta;
+      case 'Cereali': return AppIcons.cereali;
+      case 'Latticini': return AppIcons.latticini;
+      case 'Legumi': return AppIcons.legumi;
+      case 'Spezie': return AppIcons.spezie;
+      case 'In scadenza': return AppIcons.avviso;
+      default: return AppIcons.piatto;
+    }
+  }
+
+  Color _categoryColor(String cat) {
+    switch (cat) {
+      case 'Carne': return const Color(0xFFE17055);
+      case 'Pesce': return const Color(0xFF0984E3);
+      case 'Verdure': return AppColors.pantryColor;
+      case 'Frutta': return const Color(0xFFFFB347);
+      case 'Cereali': return const Color(0xFFFDCB6E);
+      case 'Latticini': return const Color(0xFF74B9FF);
+      case 'Legumi': return const Color(0xFF00B894);
+      case 'Spezie': return const Color(0xFFA29BFE);
+      case 'In scadenza': return const Color(0xFFE17055);
+      default: return AppColors.textSecondary;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +101,7 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
                   children: [
                     const Row(
                       children: [
-                        AppIcon(AppIcons.verdure, size: 26, color: Colors.white),
+                        AppIcon(AppIcons.verdure, size: 26),
                         SizedBox(width: 8),
                         Text(
                           'La tua Dispensa',
@@ -151,18 +181,18 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
                 itemBuilder: (context, index) {
                   final category = _categories[index];
                   final isSelected = _selectedCategory == category;
+                  final catColor = _categoryColor(category);
                   return GestureDetector(
                     onTap: () => setState(() => _selectedCategory = category),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       margin: const EdgeInsets.only(right: 8),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
+                        horizontal: 14,
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        gradient: isSelected ? AppColors.pantryGradient : null,
-                        color: isSelected ? null : AppColors.surface,
+                        color: isSelected ? catColor : AppColors.surface,
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
@@ -171,17 +201,26 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
                           ),
                         ],
                       ),
-                      child: Text(
-                        category,
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color:
-                              isSelected
-                                  ? Colors.white
-                                  : AppColors.textSecondary,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AppIcon(
+                            _categoryIcon(category),
+                            size: 16,
+                            color: isSelected ? null : catColor,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            category,
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: isSelected ? Colors.white : AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   );
@@ -202,7 +241,7 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
 
                     final matchCategory =
                         _selectedCategory == 'Tutti' ||
-                        (_selectedCategory == '⚠️ In scadenza'
+                        (_selectedCategory == 'In scadenza'
                             ? () {
                               if (item.expiryDate == null) return false;
                               final diff = item.expiryDate!.difference(
@@ -220,7 +259,7 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
                   }).toList();
 
               // Ordina per scadenza quando filtro attivo
-              if (_selectedCategory == '⚠️ In scadenza') {
+              if (_selectedCategory == 'In scadenza') {
                 filtered.sort((a, b) {
                   if (a.expiryDate == null) return 1;
                   if (b.expiryDate == null) return -1;
@@ -235,13 +274,12 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         AppIcon(
-                          _selectedCategory == '⚠️ In scadenza' ? AppIcons.successo : AppIcons.ingredienti,
+                          _selectedCategory == 'In scadenza' ? AppIcons.successo : AppIcons.ingredienti,
                           size: 64,
-                          color: AppColors.textDisabled,
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          _selectedCategory == '⚠️ In scadenza'
+                          _selectedCategory == 'In scadenza'
                               ? 'Tutto fresco!'
                               : items.isEmpty
                               ? 'La dispensa è vuota!'
@@ -255,7 +293,7 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          _selectedCategory == '⚠️ In scadenza'
+                          _selectedCategory == 'In scadenza'
                               ? 'Nessun alimento in scadenza nei prossimi 7 giorni'
                               : items.isEmpty
                               ? 'Aggiungi il tuo primo alimento'
@@ -314,10 +352,11 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
       ),
 
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'add_pantry',
         onPressed: () => showAddFoodSheet(context),
         backgroundColor: AppColors.pantryColor,
         elevation: 4,
-        icon: Image.asset('assets/icons/actions/aggiungi.png', width: 24, height: 24, color: Colors.white),
+        icon: Image.asset('assets/icons/actions/aggiungi.png', width: 24, height: 24),
         label: const Text(
           'Aggiungi',
           style: TextStyle(
@@ -413,7 +452,7 @@ class _FoodItemCard extends ConsumerWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppIcon(iconPath, size: 12, color: color),
+          AppIcon(iconPath, size: 12),
           const SizedBox(width: 3),
           Text(
             label,
@@ -470,7 +509,7 @@ class _FoodItemCard extends ConsumerWidget {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      AppIcon(_categoryIcon, size: 28, color: _categoryColor),
+                      AppIcon(_categoryIcon, size: 28),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -513,10 +552,7 @@ class _FoodItemCard extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Center(
-                            child: ColorFiltered(
-                              colorFilter: ColorFilter.mode(_categoryColor, BlendMode.srcIn),
-                              child: Image.asset('assets/icons/actions/rimuovi.png', width: 20, height: 20),
-                            ),
+                            child: Image.asset('assets/icons/actions/rimuovi.png', width: 20, height: 20),
                           ),
                         ),
                       ),
@@ -561,10 +597,7 @@ class _FoodItemCard extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Center(
-                            child: ColorFiltered(
-                              colorFilter: ColorFilter.mode(_categoryColor, BlendMode.srcIn),
-                              child: Image.asset('assets/icons/actions/aggiungi.png', width: 20, height: 20),
-                            ),
+                            child: Image.asset('assets/icons/actions/aggiungi.png', width: 20, height: 20),
                           ),
                         ),
                       ),
@@ -645,7 +678,7 @@ class _FoodItemCard extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Center(
-                child: AppIcon(_categoryIcon, size: 28, color: _categoryColor),
+                child: AppIcon(_categoryIcon, size: 28),
               ),
             ),
             const SizedBox(width: 14),
@@ -716,7 +749,7 @@ class _FoodItemCard extends ConsumerWidget {
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            AppIcon(AppIcons.avviso, size: 12, color: AppColors.error),
+                            AppIcon(AppIcons.avviso, size: 12),
                             SizedBox(width: 3),
                             Text(
                               'Nutrienti mancanti',
@@ -761,10 +794,7 @@ class _FoodItemCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    ColorFiltered(
-                      colorFilter: ColorFilter.mode(_categoryColor, BlendMode.srcIn),
-                      child: Image.asset('assets/icons/actions/modifica.png', width: 12, height: 12),
-                    ),
+                    Image.asset('assets/icons/actions/modifica.png', width: 12, height: 12),
                   ],
                 ),
               ),
@@ -778,6 +808,7 @@ class _FoodItemCard extends ConsumerWidget {
                 showDialog(
                   context: context,
                   builder: (_) => AlertDialog(
+                    backgroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -786,6 +817,7 @@ class _FoodItemCard extends ConsumerWidget {
                       style: TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     content: Text(
@@ -813,8 +845,15 @@ class _FoodItemCard extends ConsumerWidget {
                           onDelete();
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('${item.name} eliminato!'),
-                              backgroundColor: AppColors.error,
+                              content: Text(
+                                '${item.name} eliminato!',
+                                style: const TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              backgroundColor: AppColors.surface,
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -851,9 +890,8 @@ class _FoodItemCard extends ConsumerWidget {
                 child: Center(
                   child: Image.asset(
                     'assets/icons/actions/elimina.png',
-                    width: 18,
-                    height: 18,
-                    color: AppColors.error,
+                    width: 22,
+                    height: 22,
                   ),
                 ),
               ),

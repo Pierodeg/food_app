@@ -22,6 +22,8 @@ class AppIcon extends StatelessWidget {
       path,
       width: size,
       height: size,
+      color: color,
+      colorBlendMode: color != null ? BlendMode.srcIn : null,
     );
   }
 }

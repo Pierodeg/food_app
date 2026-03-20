@@ -3,6 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
 import '../models/shopping_item.dart';
 import '../models/food_item.dart';
+import '../services/inran_database.dart';
 import 'pantry_repository.dart';
 
 class ShoppingRepository {
@@ -35,6 +36,17 @@ class ShoppingRepository {
   }
 
   Future<void> addItem(ShoppingItem item) async {
+    final existing = _getItems().where(
+      (e) => e.name.toLowerCase() == item.name.toLowerCase() && e.unit == item.unit,
+    );
+
+    if (existing.isNotEmpty) {
+      final dup = existing.first;
+      final merged = dup.copyWith(quantity: dup.quantity + item.quantity);
+      await _box.put(dup.id, jsonEncode(merged.toMap()));
+      return;
+    }
+
     final id = item.id.isNotEmpty ? item.id : _uuid.v4();
     final newItem = ShoppingItem(
       id: id,
@@ -49,45 +61,53 @@ class ShoppingRepository {
     await _box.put(id, jsonEncode(newItem.toMap()));
   }
 
-  Future<void> checkItem(ShoppingItem item, Nutrients nutrients) async {
-    final updated = item.copyWith(checked: true);
+  Future<void> checkItem(ShoppingItem item) async {
+    final updated = item.copyWith(checked: !item.checked);
     await _box.put(item.id, jsonEncode(updated.toMap()));
+  }
 
-    final pantryItems = await _pantryRepository.getPantryItems();
-    final existing = pantryItems.where(
-      (f) => f.name.toLowerCase() == item.name.toLowerCase(),
-    );
+  Future<void> confirmCheckedToPantry() async {
+    final checkedItems = _getItems().where((i) => i.checked).toList();
+    for (final item in checkedItems) {
+      final nutrients = InranDatabase.getNutrients(item.name) ??
+          Nutrients(calories: 0, proteins: 0, carbs: 0, fats: 0, fiber: 0);
 
-    if (existing.isNotEmpty) {
-      final dup = existing.first;
-      double toGrams(double q, String u) {
-        switch (u.toLowerCase()) {
-          case 'kg':
-            return q * 1000;
-          case 'l':
-            return q * 1000;
-          default:
-            return q;
-        }
-      }
-
-      final totalGrams =
-          toGrams(dup.quantity, dup.unit) + toGrams(item.quantity, item.unit);
-      final finalQty =
-          (dup.unit == 'kg' || dup.unit == 'l') ? totalGrams / 1000 : totalGrams;
-      await _pantryRepository.updateFoodQuantity(dup.id, finalQty);
-    } else {
-      final foodItem = FoodItem(
-        id: '',
-        name: item.name,
-        quantity: item.quantity,
-        unit: item.unit,
-        category: item.category,
-        nutrients: nutrients,
-        addedAt: DateTime.now(),
+      final pantryItems = await _pantryRepository.getPantryItems();
+      final existing = pantryItems.where(
+        (f) => f.name.toLowerCase() == item.name.toLowerCase(),
       );
-      await _pantryRepository.addFoodItem(foodItem);
+
+      if (existing.isNotEmpty) {
+        final dup = existing.first;
+        double toGrams(double q, String u) {
+          switch (u.toLowerCase()) {
+            case 'kg':
+              return q * 1000;
+            case 'l':
+              return q * 1000;
+            default:
+              return q;
+          }
+        }
+        final totalGrams =
+            toGrams(dup.quantity, dup.unit) + toGrams(item.quantity, item.unit);
+        final finalQty =
+            (dup.unit == 'kg' || dup.unit == 'l') ? totalGrams / 1000 : totalGrams;
+        await _pantryRepository.updateFoodQuantity(dup.id, finalQty);
+      } else {
+        final foodItem = FoodItem(
+          id: '',
+          name: item.name,
+          quantity: item.quantity,
+          unit: item.unit,
+          category: item.category,
+          nutrients: nutrients,
+          addedAt: DateTime.now(),
+        );
+        await _pantryRepository.addFoodItem(foodItem);
+      }
     }
+    await clearChecked();
   }
 
   Future<void> deleteItem(String id) async {

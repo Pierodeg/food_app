@@ -367,7 +367,7 @@ class _BarcodeScannerScreenState
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    AppIcon(AppIcons.carrello, size: 32, color: _accentColor),
+                    AppIcon(AppIcons.carrello, size: 32),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -724,7 +724,7 @@ class _BarcodeScannerScreenState
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Center(
-                          child: AppIcon(AppIcons.carrello, size: 22, color: _accentColor),
+                          child: AppIcon(AppIcons.carrello, size: 22),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -867,7 +867,7 @@ class _NutrientInfo extends StatelessWidget {
         ),
         child: Column(
           children: [
-            AppIcon(icon, size: 16, color: color),
+            AppIcon(icon, size: 16),
             Text(
               value,
               style: TextStyle(

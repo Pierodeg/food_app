@@ -6,6 +6,7 @@ import '../../core/constants/app_icons.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../data/models/food_item.dart';
 import '../../data/models/meal_plan.dart';
+import '../../data/models/meal_slot.dart';
 import '../../providers/meal_plan_provider.dart';
 import '../../providers/pantry_provider.dart';
 import '../../providers/recipe_provider.dart';
@@ -13,7 +14,7 @@ import '../../providers/recipe_provider.dart';
 void showAddMealSheet(
   BuildContext context, {
   required String dayKey,
-  required MealType mealType,
+  required MealSlot slot,
 }) {
   showModalBottomSheet(
     context: context,
@@ -22,7 +23,7 @@ void showAddMealSheet(
     builder: (context) => ProviderScope(
       child: _AddMealSheet(
         dayKey: dayKey,
-        mealType: mealType,
+        slot: slot,
       ),
     ),
   );
@@ -30,11 +31,11 @@ void showAddMealSheet(
 
 class _AddMealSheet extends ConsumerStatefulWidget {
   final String dayKey;
-  final MealType mealType;
+  final MealSlot slot;
 
   const _AddMealSheet({
     required this.dayKey,
-    required this.mealType,
+    required this.slot,
   });
 
   @override
@@ -77,7 +78,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
 
     final meal = Meal(
       id: _uuid.v4(),
-      type: widget.mealType,
+      type: widget.slot.id,
       items: [item],
     );
 
@@ -134,7 +135,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
                 child: Row(
                   children: [
-                    AppIcon(widget.mealType.icon, size: 28, color: AppColors.mealPlanColor),
+                    AppIcon(widget.slot.icon, size: 28),
                     const SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,7 +150,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                           ),
                         ),
                         Text(
-                          widget.mealType.label,
+                          widget.slot.label,
                           style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
@@ -214,7 +215,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                               mainAxisAlignment:
                                   MainAxisAlignment.center,
                               children: [
-                                AppIcon(AppIcons.verdure, size: 48, color: AppColors.textDisabled),
+                                AppIcon(AppIcons.verdure, size: 48),
                                 SizedBox(height: 12),
                                 Text(
                                   'Dispensa vuota',
@@ -268,7 +269,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                               mainAxisAlignment:
                                   MainAxisAlignment.center,
                               children: [
-                                AppIcon(AppIcons.chef, size: 48, color: AppColors.textDisabled),
+                                AppIcon(AppIcons.chef, size: 48),
                                 SizedBox(height: 12),
                                 Text(
                                   'Nessuna ricetta',
@@ -303,7 +304,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                                 );
                                 final meal = Meal(
                                   id: _uuid.v4(),
-                                  type: widget.mealType,
+                                  type: widget.slot.id,
                                   items: [item],
                                 );
                                 await ref
@@ -334,7 +335,7 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet>
                                             BorderRadius.circular(12),
                                       ),
                                       child: const Center(
-                                        child: AppIcon(AppIcons.chef, size: 20, color: AppColors.recipeColor),
+                                        child: AppIcon(AppIcons.chef, size: 20),
                                       ),
                                     ),
                                     const SizedBox(width: 12),
@@ -430,7 +431,7 @@ class _FoodSelectionTileState extends State<_FoodSelectionTile> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Center(
-              child: AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.pantryColor),
+              child: AppIcon(AppIcons.ingredienti, size: 20),
             ),
           ),
           const SizedBox(width: 12),

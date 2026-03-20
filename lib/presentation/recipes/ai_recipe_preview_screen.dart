@@ -41,7 +41,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                     builder: (_) => const GenerateRecipeSheet(),
                   );
                 },
-                icon: Image.asset('assets/icons/actions/aggiorna.png', width: 20, height: 20, color: Colors.white),
+                icon: Image.asset('assets/icons/actions/aggiorna.png', width: 20, height: 20),
                 label: const Text(
                   'Rigenera',
                   style: TextStyle(
@@ -74,7 +74,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            AppIcon(AppIcons.ai, size: 11, color: Colors.white),
+                            AppIcon(AppIcons.ai, size: 11),
                             SizedBox(width: 4),
                             Text(
                               'Generata da AI',
@@ -187,7 +187,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                   // Ingredienti
                   const Row(
                     children: [
-                      AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.recipeColor),
+                      AppIcon(AppIcons.ingredienti, size: 20),
                       SizedBox(width: 8),
                       Text(
                         'Ingredienti',
@@ -285,7 +285,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
                   if (recipe.steps.isNotEmpty) ...[
                     const Row(
                       children: [
-                        AppIcon(AppIcons.passaggi, size: 20, color: AppColors.recipeColor),
+                        AppIcon(AppIcons.passaggi, size: 20),
                         SizedBox(width: 8),
                         Text(
                           'Preparazione',
@@ -335,7 +335,7 @@ class AiRecipePreviewScreen extends ConsumerWidget {
               borderRadius: BorderRadius.circular(16),
             ),
           ),
-          icon: Image.asset('assets/icons/actions/salva.png', width: 20, height: 20, color: Colors.white),
+          icon: Image.asset('assets/icons/actions/salva.png', width: 20, height: 20),
           label: const Text(
             'Salva Ricetta',
             style: TextStyle(
@@ -506,7 +506,7 @@ class _NutrientCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            AppIcon(icon, size: 20, color: color),
+            AppIcon(icon, size: 20),
             const SizedBox(height: 4),
             Text(
               value,

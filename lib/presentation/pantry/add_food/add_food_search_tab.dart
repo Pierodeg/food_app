@@ -120,7 +120,7 @@ class _AddFoodSearchTabState extends ConsumerState<AddFoodSearchTab> {
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: const Center(
-                                child: AppIcon(AppIcons.ingredienti, size: 24, color: AppColors.pantryColor),
+                                child: AppIcon(AppIcons.ingredienti, size: 24),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -554,7 +554,7 @@ class _AddFoodSearchTabState extends ConsumerState<AddFoodSearchTab> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const AppIcon(AppIcons.cerca, size: 48, color: AppColors.textDisabled),
+                      const AppIcon(AppIcons.cerca, size: 48),
                       const SizedBox(height: 12),
                       Text(
                         _searchController.text.isEmpty
@@ -603,7 +603,7 @@ class _AddFoodSearchTabState extends ConsumerState<AddFoodSearchTab> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Center(
-                            child: AppIcon(AppIcons.ingredienti, size: 20, color: AppColors.pantryColor),
+                            child: AppIcon(AppIcons.ingredienti, size: 20),
                           ),
                         ),
                         const SizedBox(width: 12),
