@@ -129,7 +129,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
 
               // Header
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                 child: Row(
                   children: [
                     Container(
@@ -154,7 +154,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 4,),
                     GestureDetector(
                       onTap: () {
                         Navigator.pop(context);
@@ -173,14 +173,14 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet>
                           color: AppColors.pantryColor.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(
-                          Icons.qr_code_scanner,
+                        child: const AppIcon(
+                          AppIcons.scansiona,
                           color: AppColors.pantryColor,
                           size: 22,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 4),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close),

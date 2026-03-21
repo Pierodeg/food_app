@@ -75,7 +75,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const AppIcon(AppIcons.saluto, size: 22),
+                          const AppIcon(AppIcons.saluto, size: 36),
                         ],
                       ),
                       loading: () => const Row(

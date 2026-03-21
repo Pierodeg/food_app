@@ -51,3 +51,6 @@ app.*.map.json
 # Flutter generated
 .dart_tool/
 build/
+
+# FVM Version Cache
+.fvm/flutter_sdk

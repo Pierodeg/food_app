@@ -325,15 +325,13 @@ class _BarcodeScannerScreenState
   Future<void> _addFoundItem() async {
     if (_foundItem == null) return;
 
-    final quantityController = TextEditingController(text: '100');
+    final quantityController = TextEditingController(
+        text: _foundItem!.quantity.toStringAsFixed(0));
     String selectedUnit = _foundItem!.unit;
 
-    // Scadenza automatica calcolata subito
-    final expiryDate = ExpiryDatabase.getExpiryDate(
+    // Scadenza automatica calcolata subito — modificabile dall'utente
+    DateTime selectedExpiry = ExpiryDatabase.getExpiryDate(
         _foundItem!.name, _foundItem!.category);
-    final daysLeft = expiryDate.difference(DateTime.now()).inHours > 0
-        ? (expiryDate.difference(DateTime.now()).inHours / 24).ceil()
-        : expiryDate.difference(DateTime.now()).inDays;
 
     await showModalBottomSheet(
       context: context,
@@ -397,30 +395,49 @@ class _BarcodeScannerScreenState
                 ),
                 const SizedBox(height: 12),
 
-                // Badge scadenza automatica
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.pantryColor.withOpacity(0.08),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                        color: AppColors.pantryColor.withOpacity(0.3)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.timer_outlined, size: 14, color: AppColors.pantryColor),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Scadenza automatica: $daysLeft giorni',
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.pantryColor,
+                // Badge scadenza — toccabile per modificarla
+                GestureDetector(
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: selectedExpiry,
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now()
+                          .add(const Duration(days: 3650)),
+                    );
+                    if (picked != null) {
+                      setModalState(() => selectedExpiry = picked);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.pantryColor.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: AppColors.pantryColor.withOpacity(0.3)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_today_outlined,
+                            size: 14, color: AppColors.pantryColor),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Scadenza: ${selectedExpiry.day.toString().padLeft(2, '0')}/${selectedExpiry.month.toString().padLeft(2, '0')}/${selectedExpiry.year}',
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.pantryColor,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                        const Icon(Icons.edit_outlined,
+                            size: 13, color: AppColors.pantryColor),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -551,7 +568,7 @@ class _BarcodeScannerScreenState
                           category: _foundItem!.category,
                           nutrients: _foundItem!.nutrients,
                           barcode: _foundItem!.barcode,
-                          expiryDate: expiryDate,
+                          expiryDate: selectedExpiry,
                           addedAt: DateTime.now(),
                         );
                         await ref

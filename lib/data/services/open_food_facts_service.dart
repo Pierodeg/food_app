@@ -112,11 +112,31 @@ class OpenFoodFactsService {
         category = _mapCategory(categoriesIt.last.toString());
       }
 
+      // Parsa la quantità del packaging (es. "500 g", "1 kg", "250 ml")
+      double parsedQuantity = 100;
+      String parsedUnit = 'g';
+      final quantityStr = product['quantity']?.toString();
+      if (quantityStr != null && quantityStr.isNotEmpty) {
+        final qRegex = RegExp(
+            r'(\d+(?:[.,]\d+)?)\s*(g|kg|ml|l|cl)',
+            caseSensitive: false);
+        final qMatch = qRegex.firstMatch(quantityStr);
+        if (qMatch != null) {
+          parsedQuantity =
+              double.tryParse(qMatch.group(1)!.replaceAll(',', '.')) ?? 100;
+          parsedUnit = qMatch.group(2)!.toLowerCase();
+          if (parsedUnit == 'cl') {
+            parsedQuantity *= 10;
+            parsedUnit = 'ml';
+          }
+        }
+      }
+
       return FoodItem(
         id: '',
         name: name.toString().trim(),
-        quantity: 100,
-        unit: 'g',
+        quantity: parsedQuantity,
+        unit: parsedUnit,
         category: category,
         nutrients: Nutrients(
           calories: (nutriments['energy-kcal_100g'] ?? 0).toDouble(),

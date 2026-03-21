@@ -45,6 +45,7 @@ dependencies:
   # UI
   cached_network_image: ^3.3.1
   mobile_scanner: ^5.2.3
+  lottie: ^3.1.0
 
   collection: any
 
@@ -75,6 +76,7 @@ flutter:
     - assets/icons/profile/
     - assets/icons/general/
     - assets/icons/placeholder.png
+    - assets/animations/
   fonts:
     - family: Poppins
       fonts:

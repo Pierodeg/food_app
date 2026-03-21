@@ -132,7 +132,7 @@ class AppIcons {
   static const String tag = 'assets/icons/recipes/tag.png';
 
   // ── Profilo ─────────────────────────────────────────────────
-  static const String avatar = 'assets/icons/profile/avatar.png';
+  static const String avatar = 'assets/icons/profile/avatar1.png';
   static const String avatar1 = 'assets/icons/profile/avatar1.png';
   static const String avatar2 = 'assets/icons/profile/avatar2.png';
   static const String avatar3 = 'assets/icons/profile/avatar3.png';

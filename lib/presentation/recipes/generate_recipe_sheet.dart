@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_icons.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../core/widgets/ai_loading_dialog.dart';
 import '../../data/services/limits_service.dart';
 import '../../providers/pantry_provider.dart';
 import '../../providers/ai_recipe_provider.dart';
@@ -365,16 +366,34 @@ class _GenerateRecipeSheetState extends ConsumerState<GenerateRecipeSheet> {
       return;
     }
 
-    await ref.read(aiRecipeProvider.notifier).generate(
-          ingredients: _selectedIngredients.toList(),
-          preferences: _selectedPreferences.toList(),
-        );
+    if (!context.mounted) return;
+
+    // Mostra animazione di attesa (non chiudibile)
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AiLoadingDialog(),
+    );
+
+    // Esegui generazione e timer minimo di 4 secondi in parallelo
+    await Future.wait([
+      ref.read(aiRecipeProvider.notifier).generate(
+            ingredients: _selectedIngredients.toList(),
+            preferences: _selectedPreferences.toList(),
+          ),
+      Future.delayed(const Duration(seconds: 4)),
+    ]);
 
     // Incrementa contatore solo se generazione riuscita
     final state = ref.read(aiRecipeProvider);
     if (state.status == AiRecipeStatus.success) {
       await limitsService.incrementAiGeneration();
     }
+
+    if (!context.mounted) return;
+
+    // Chiudi dialog di caricamento
+    Navigator.pop(context);
 
     if (!context.mounted) return;
 

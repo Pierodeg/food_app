@@ -31,7 +31,7 @@ class _AddShoppingSheetState extends ConsumerState<_AddShoppingSheet> {
   final _nameController = TextEditingController();
   final _quantityController = TextEditingController();
   String _selectedCategory = 'Altro';
-  String _selectedUnit = 'pz';
+  String _selectedUnit = 'g';
   List<FoodItem> _suggestions = [];
 
   final List<String> _categories = [
@@ -181,10 +181,10 @@ class _AddShoppingSheetState extends ConsumerState<_AddShoppingSheet> {
                     height: 40,
                     decoration: BoxDecoration(
                       color: AppColors.shoppingColor.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(2),
                     ),
-                    child: const Icon(
-                      Icons.qr_code_scanner,
+                    child: const AppIcon(
+                      AppIcons.scansiona,
                       color: AppColors.shoppingColor,
                       size: 22,
                     ),

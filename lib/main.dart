@@ -18,9 +18,7 @@ import 'presentation/widgets/bottom_nav_bar.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Inizializza Hive (solo il framework, i box vengono aperti per utente)
   await Hive.initFlutter();
@@ -30,11 +28,7 @@ void main() async {
   await PurchaseService.initialize();
   await NotificationService.init();
 
-  runApp(
-    const ProviderScope(
-      child: MyApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: MyApp()));
 }
 
 class MyApp extends ConsumerWidget {
@@ -47,11 +41,28 @@ class MyApp extends ConsumerWidget {
 
     // Crea profilo automaticamente al login
     ref.listen(authStateProvider, (_, next) {
-      next.whenData((user) {
+      next.whenData((user) async {
         if (user != null) {
-          ref.read(userHiveBoxesProvider.future).then((_) {
-            ref.read(profileActionsProvider).createProfile(user);
-          });
+          try {
+            // Apri i box direttamente per evitare race condition con FutureProvider
+            final userId = user.uid;
+            for (final prefix in [
+              'pantry',
+              'recipes',
+              'shopping',
+              'meal_plan',
+              'profile',
+              'limits',
+            ]) {
+              final name = '${prefix}_$userId';
+              if (!Hive.isBoxOpen(name)) {
+                await Hive.openBox<String>(name);
+              }
+            }
+            await ref.read(profileActionsProvider).createProfile(user);
+          } catch (e) {
+            debugPrint('Errore creazione profilo: $e');
+          }
         }
       });
     });
@@ -61,8 +72,9 @@ class MyApp extends ConsumerWidget {
         if (user == null) {
           // Mostra onboarding solo al primo avvio
           return onboardingState.when(
-            data: (shown) =>
-                shown ? const LoginScreen() : const OnboardingScreen(),
+            data:
+                (shown) =>
+                    shown ? const LoginScreen() : const OnboardingScreen(),
             loading: () => const _LoadingScreen(),
             error: (_, __) => const LoginScreen(),
           );
@@ -84,9 +96,7 @@ class MyApp extends ConsumerWidget {
       title: 'Food App',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      routes: {
-        '/premium': (_) => const PremiumScreen(),
-      },
+      routes: {'/premium': (_) => const PremiumScreen()},
       home: home,
     );
   }
@@ -99,9 +109,7 @@ class _LoadingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       backgroundColor: AppColors.background,
-      body: Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      ),
+      body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
     );
   }
 }

@@ -1,92 +1,32 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+// ignore: unused_import
 import 'package:purchases_flutter/purchases_flutter.dart';
 
-// ─── Chiavi prodotto ──────────────────────────────────────────────────────────
+// ─── RevenueCat temporaneamente disabilitato ──────────────────────────────────
+// TODO: reinserire chiave API RevenueCat e riabilitare i metodi reali
 
 class PurchaseService {
-  static const String _revenueCatApiKey = 'YOUR_REVENUECAT_API_KEY';
-  static const String productMonthly = 'premium_monthly';
-  static const String productYearly = 'premium_yearly';
-
-  // ─── Inizializzazione ────────────────────────────────────────────────────────
+  // ─── Inizializzazione (no-op) ─────────────────────────────────────────────
 
   static Future<void> initialize() async {
-    await Purchases.setLogLevel(LogLevel.debug);
-    await Purchases.configure(
-      PurchasesConfiguration(_revenueCatApiKey),
-    );
+    // RevenueCat disabilitato temporaneamente
   }
 
-  // ─── Prodotti disponibili ────────────────────────────────────────────────────
+  // ─── Acquisto mensile ─────────────────────────────────────────────────────
 
-  Future<List<Package>> getOfferings() async {
-    try {
-      final offerings = await Purchases.getOfferings();
-      final current = offerings.current;
-      if (current == null) return [];
-      return current.availablePackages;
-    } catch (_) {
-      return [];
-    }
-  }
+  Future<bool> purchaseMonthly() async => false;
 
-  // ─── Acquisto mensile ────────────────────────────────────────────────────────
+  // ─── Acquisto annuale ─────────────────────────────────────────────────────
 
-  Future<bool> purchaseMonthly() async {
-    try {
-      final offerings = await Purchases.getOfferings();
-      final pkg = offerings.current?.monthly;
-      if (pkg == null) return false;
-      final info = await Purchases.purchasePackage(pkg);
-      return _hasPremium(info);
-    } on PurchasesErrorCode catch (_) {
-      return false;
-    } catch (_) {
-      return false;
-    }
-  }
+  Future<bool> purchaseYearly() async => false;
 
-  // ─── Acquisto annuale ────────────────────────────────────────────────────────
+  // ─── Ripristina acquisti ──────────────────────────────────────────────────
 
-  Future<bool> purchaseYearly() async {
-    try {
-      final offerings = await Purchases.getOfferings();
-      final pkg = offerings.current?.annual;
-      if (pkg == null) return false;
-      final info = await Purchases.purchasePackage(pkg);
-      return _hasPremium(info);
-    } on PurchasesErrorCode catch (_) {
-      return false;
-    } catch (_) {
-      return false;
-    }
-  }
+  Future<bool> restorePurchases() async => false;
 
-  // ─── Ripristina acquisti ─────────────────────────────────────────────────────
+  // ─── Verifica stato premium ───────────────────────────────────────────────
 
-  Future<bool> restorePurchases() async {
-    try {
-      final info = await Purchases.restorePurchases();
-      return _hasPremium(info);
-    } catch (_) {
-      return false;
-    }
-  }
-
-  // ─── Verifica stato premium ──────────────────────────────────────────────────
-
-  Future<bool> isPremium() async {
-    try {
-      final info = await Purchases.getCustomerInfo();
-      return _hasPremium(info);
-    } catch (_) {
-      return false;
-    }
-  }
-
-  bool _hasPremium(CustomerInfo info) {
-    return info.entitlements.active.containsKey('premium');
-  }
+  Future<bool> isPremium() async => false;
 }
 
 // ─── Provider ─────────────────────────────────────────────────────────────────

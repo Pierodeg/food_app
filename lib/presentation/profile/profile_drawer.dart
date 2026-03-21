@@ -20,11 +20,91 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
   DateTime? _lastBackupDate;
   bool _isExporting = false;
   bool _isImporting = false;
+  final TextEditingController _nameController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _loadLastBackupDate();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _showNameEditDialog(String currentName) async {
+    _nameController.text = currentName;
+    final profile = ref.read(profileProvider).valueOrNull;
+    if (profile == null) return;
+
+    final newName = await showDialog<String>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: const Text(
+              'Modifica nome',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+              ),
+            ),
+            content: TextField(
+              controller: _nameController,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              style: const TextStyle(fontFamily: 'Poppins'),
+              decoration: InputDecoration(
+                hintText: 'Il tuo nome',
+                hintStyle: const TextStyle(fontFamily: 'Poppins'),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text(
+                  'Annulla',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                onPressed:
+                    () => Navigator.pop(ctx, _nameController.text.trim()),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.profileColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Salva',
+                  style: TextStyle(fontFamily: 'Poppins', color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+    );
+
+    if (newName != null && newName.isNotEmpty && newName != currentName) {
+      final actions = ref.read(profileActionsProvider);
+      await actions.updateProfile(profile.copyWith(name: newName));
+    }
   }
 
   Future<void> _loadLastBackupDate() async {
@@ -46,16 +126,20 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
       await _loadLastBackupDate();
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Backup esportato con successo!',
-              style: TextStyle(fontFamily: 'Poppins')),
+          content: Text(
+            'Backup esportato con successo!',
+            style: TextStyle(fontFamily: 'Poppins'),
+          ),
           backgroundColor: AppColors.success,
         ),
       );
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Errore esportazione: $e',
-              style: const TextStyle(fontFamily: 'Poppins')),
+          content: Text(
+            'Errore esportazione: $e',
+            style: const TextStyle(fontFamily: 'Poppins'),
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -70,40 +154,49 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
     final messenger = ScaffoldMessenger.of(context);
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Importa backup',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
-        ),
-        content: const Text(
-          'L\'importazione sovrascriverà TUTTI i dati attuali. Vuoi continuare?',
-          style: TextStyle(fontFamily: 'Poppins', fontSize: 14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annulla',
-                style: TextStyle(
-                    fontFamily: 'Poppins',
-                    color: AppColors.textSecondary)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.mealPlanColor,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+      builder:
+          (ctx) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text('Importa',
-                style: TextStyle(fontFamily: 'Poppins', color: Colors.white)),
+            title: const Text(
+              'Importa backup',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+              ),
+            ),
+            content: const Text(
+              'L\'importazione sovrascriverà TUTTI i dati attuali. Vuoi continuare?',
+              style: TextStyle(fontFamily: 'Poppins', fontSize: 14),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text(
+                  'Annulla',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.mealPlanColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Importa',
+                  style: TextStyle(fontFamily: 'Poppins', color: Colors.white),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
 
     if (confirm != true) return;
@@ -116,16 +209,17 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
         await _loadLastBackupDate();
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Backup importato con successo!',
-                style: TextStyle(fontFamily: 'Poppins')),
+            content: Text(
+              'Backup importato con successo!',
+              style: TextStyle(fontFamily: 'Poppins'),
+            ),
             backgroundColor: AppColors.success,
           ),
         );
       } else {
         messenger.showSnackBar(
           SnackBar(
-            content: Text(error,
-                style: const TextStyle(fontFamily: 'Poppins')),
+            content: Text(error, style: const TextStyle(fontFamily: 'Poppins')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -133,8 +227,10 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Errore importazione: $e',
-              style: const TextStyle(fontFamily: 'Poppins')),
+          content: Text(
+            'Errore importazione: $e',
+            style: const TextStyle(fontFamily: 'Poppins'),
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -150,77 +246,77 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Scegli avatar',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(4, (i) {
-                final isSelected = currentIndex == i;
-                return GestureDetector(
-                  onTap: () async {
-                    Navigator.pop(ctx);
-                    final actions = ref.read(profileActionsProvider);
-                    final profile =
-                        ref.read(profileProvider).valueOrNull;
-                    if (profile == null) return;
-                    await actions
-                        .updateProfile(profile.copyWith(avatarIndex: i));
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 68,
-                    height: 68,
-                    decoration: BoxDecoration(
-                      gradient: isSelected
-                          ? AppColors.profileGradient
-                          : null,
-                      color: isSelected ? null : AppColors.surfaceSecondary,
-                      borderRadius: BorderRadius.circular(20),
-                      border: isSelected
-                          ? Border.all(
-                              color: AppColors.profileColor,
-                              width: 2.5,
-                            )
-                          : null,
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: AppColors.profileColor
-                                    .withOpacity(0.35),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Center(
-                      child: AppIcon(
-                        AppIcons.avatarByIndex(i),
-                        size: 44,
-                      ),
-                    ),
+      builder:
+          (ctx) => Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Scegli avatar',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
                   ),
-                );
-              }),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: List.generate(4, (i) {
+                    final isSelected = currentIndex == i;
+                    return GestureDetector(
+                      onTap: () async {
+                        Navigator.pop(ctx);
+                        final actions = ref.read(profileActionsProvider);
+                        final profile = ref.read(profileProvider).valueOrNull;
+                        if (profile == null) return;
+                        await actions.updateProfile(
+                          profile.copyWith(avatarIndex: i),
+                        );
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          gradient:
+                              isSelected ? AppColors.profileGradient : null,
+                          color: isSelected ? null : AppColors.surfaceSecondary,
+                          borderRadius: BorderRadius.circular(20),
+                          border:
+                              isSelected
+                                  ? Border.all(
+                                    color: AppColors.profileColor,
+                                    width: 2.5,
+                                  )
+                                  : null,
+                          boxShadow:
+                              isSelected
+                                  ? [
+                                    BoxShadow(
+                                      color: AppColors.profileColor.withOpacity(
+                                        0.35,
+                                      ),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ]
+                                  : null,
+                        ),
+                        child: Center(
+                          child: AppIcon(AppIcons.avatarByIndex(i), size: 44),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 24),
+              ],
             ),
-            const SizedBox(height: 24),
-          ],
-        ),
-      ),
+          ),
     );
   }
 
@@ -229,16 +325,16 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
     final profileAsync = ref.watch(profileProvider);
     final screenWidth = MediaQuery.of(context).size.width;
 
-    return Align(
+    return GestureDetector(
+      onTap: () {}, // assorbe i tap sul drawer per non chiuderlo
+      child: Align(
       alignment: Alignment.centerRight,
       child: Container(
         width: screenWidth * 0.85,
         height: double.infinity,
         decoration: const BoxDecoration(
           color: AppColors.background,
-          borderRadius: BorderRadius.horizontal(
-            left: Radius.circular(28),
-          ),
+          borderRadius: BorderRadius.horizontal(left: Radius.circular(28)),
         ),
         child: SafeArea(
           child: profileAsync.when(
@@ -311,8 +407,9 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                                   borderRadius: BorderRadius.circular(22),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: AppColors.profileColor
-                                          .withOpacity(0.35),
+                                      color: AppColors.profileColor.withOpacity(
+                                        0.35,
+                                      ),
                                       blurRadius: 10,
                                       offset: const Offset(0, 4),
                                     ),
@@ -353,13 +450,25 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                profile.name,
-                                style: const TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
+                              GestureDetector(
+                                onTap: () => _showNameEditDialog(profile.name),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        profile.name,
+                                        style: const TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    AppIcon(AppIcons.modifica, size: 14),
+                                  ],
                                 ),
                               ),
                               Text(
@@ -374,14 +483,18 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                               const SizedBox(height: 4),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 3),
+                                  horizontal: 10,
+                                  vertical: 3,
+                                ),
                                 decoration: BoxDecoration(
-                                  gradient: profile.isPremium
-                                      ? AppColors.homeGradient
-                                      : null,
-                                  color: profile.isPremium
-                                      ? null
-                                      : AppColors.surfaceSecondary,
+                                  gradient:
+                                      profile.isPremium
+                                          ? AppColors.homeGradient
+                                          : null,
+                                  color:
+                                      profile.isPremium
+                                          ? null
+                                          : AppColors.surfaceSecondary,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Row(
@@ -399,9 +512,10 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                                         fontFamily: 'Poppins',
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
-                                        color: profile.isPremium
-                                            ? Colors.white
-                                            : AppColors.textSecondary,
+                                        color:
+                                            profile.isPremium
+                                                ? Colors.white
+                                                : AppColors.textSecondary,
                                       ),
                                     ),
                                   ],
@@ -416,7 +530,10 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
 
                   const SizedBox(height: 20),
                   const Divider(
-                      indent: 24, endIndent: 24, color: AppColors.divider),
+                    indent: 24,
+                    endIndent: 24,
+                    color: AppColors.divider,
+                  ),
                   const SizedBox(height: 12),
 
                   Expanded(
@@ -482,12 +599,13 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
 
                             if (_lastBackupDate != null)
                               Padding(
-                                padding:
-                                    const EdgeInsets.only(left: 4, bottom: 10),
+                                padding: const EdgeInsets.only(
+                                  left: 4,
+                                  bottom: 10,
+                                ),
                                 child: Row(
                                   children: [
-                                    AppIcon(AppIcons.aggiorna,
-                                        size: 14),
+                                    AppIcon(AppIcons.aggiorna, size: 14),
                                     const SizedBox(width: 6),
                                     Text(
                                       'Ultimo backup: ${DateFormat('dd/MM/yyyy HH:mm').format(_lastBackupDate!)}',
@@ -506,9 +624,10 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                               emoji: '📤',
                               color: AppColors.mealPlanColor,
                               isLoading: _isExporting,
-                              onTap: _isExporting || _isImporting
-                                  ? null
-                                  : _handleExport,
+                              onTap:
+                                  _isExporting || _isImporting
+                                      ? null
+                                      : _handleExport,
                             ),
                             const SizedBox(height: 10),
                             _BackupButton(
@@ -516,9 +635,10 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                               emoji: '📥',
                               color: AppColors.pantryColor,
                               isLoading: _isImporting,
-                              onTap: _isExporting || _isImporting
-                                  ? null
-                                  : _handleImport,
+                              onTap:
+                                  _isExporting || _isImporting
+                                      ? null
+                                      : _handleImport,
                             ),
 
                             const SizedBox(height: 20),
@@ -534,12 +654,13 @@ class _ProfileDrawerState extends ConsumerState<ProfileDrawer> {
                 ],
               );
             },
-            loading: () =>
-                const Center(child: CircularProgressIndicator()),
-            error: (_, __) =>
-                const Center(child: Text('Errore caricamento profilo')),
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error:
+                (_, __) =>
+                    const Center(child: Text('Errore caricamento profilo')),
           ),
         ),
+      ),
       ),
     );
   }
@@ -614,8 +735,11 @@ class _PremiumBanner extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded,
-                color: Colors.white70, size: 16),
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: Colors.white70,
+              size: 16,
+            ),
           ],
         ),
       ),
@@ -685,7 +809,7 @@ class _LogoutButton extends StatelessWidget {
           ref.read(authProvider.notifier).signOut();
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.error,
+          backgroundColor: Colors.red,
           padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -694,7 +818,7 @@ class _LogoutButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AppIcon(AppIcons.logout, size: 20),
+            AppIcon(AppIcons.logout, size: 25),
             const SizedBox(width: 10),
             const Text(
               'Logout',
@@ -738,10 +862,7 @@ class _BackupButton extends StatelessWidget {
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 8,
-            ),
+            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8),
           ],
         ),
         child: Row(
@@ -754,16 +875,17 @@ class _BackupButton extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
-                child: isLoading
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: color,
-                        ),
-                      )
-                    : Text(emoji, style: const TextStyle(fontSize: 20)),
+                child:
+                    isLoading
+                        ? SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: color,
+                          ),
+                        )
+                        : Text(emoji, style: const TextStyle(fontSize: 20)),
               ),
             ),
             const SizedBox(width: 14),
@@ -774,14 +896,18 @@ class _BackupButton extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: onTap != null
-                      ? AppColors.textPrimary
-                      : AppColors.textDisabled,
+                  color:
+                      onTap != null
+                          ? AppColors.textPrimary
+                          : AppColors.textDisabled,
                 ),
               ),
             ),
-            const Icon(Icons.chevron_right,
-                color: AppColors.textDisabled, size: 20),
+            const Icon(
+              Icons.chevron_right,
+              color: AppColors.textDisabled,
+              size: 20,
+            ),
           ],
         ),
       ),
@@ -815,10 +941,7 @@ class _DrawerTile extends StatelessWidget {
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 8,
-            ),
+            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8),
           ],
         ),
         child: Row(
@@ -830,9 +953,7 @@ class _DrawerTile extends StatelessWidget {
                 color: color.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Center(
-                child: AppIcon(iconPath, size: 20),
-              ),
+              child: Center(child: AppIcon(iconPath, size: 20)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -856,8 +977,11 @@ class _DrawerTile extends StatelessWidget {
                 ),
               ),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right,
-                color: AppColors.textDisabled, size: 20),
+            const Icon(
+              Icons.chevron_right,
+              color: AppColors.textDisabled,
+              size: 20,
+            ),
           ],
         ),
       ),
@@ -872,16 +996,23 @@ void openProfileDrawer(BuildContext context) {
     barrierLabel: 'Profilo',
     barrierColor: Colors.black.withOpacity(0.5),
     transitionDuration: const Duration(milliseconds: 300),
-    pageBuilder: (_, __, ___) => const ProfileDrawer(),
+    pageBuilder:
+        (ctx, __, ___) => Material(
+          color: Colors.transparent,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.pop(ctx),
+            child: const ProfileDrawer(),
+          ),
+        ),
     transitionBuilder: (context, animation, _, child) {
       return SlideTransition(
         position: Tween<Offset>(
           begin: const Offset(1, 0),
           end: Offset.zero,
-        ).animate(CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-        )),
+        ).animate(
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+        ),
         child: child,
       );
     },

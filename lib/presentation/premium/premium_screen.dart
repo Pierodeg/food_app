@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:food_app/core/constants/app_icons.dart';
+import 'package:food_app/core/widgets/app_icon.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/services/purchase_service.dart';
 import '../../providers/profile_provider.dart';
@@ -130,7 +132,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       SizedBox(height: 16),
-                      Icon(Icons.star_rounded, color: Colors.white, size: 56),
+                      AppIcon(AppIcons.premiumIcon,size: 56,),
                       SizedBox(height: 12),
                       Text(
                         'Food App Premium',
@@ -138,7 +140,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                           fontFamily: 'Poppins',
                           fontSize: 26,
                           fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                          color: Color(0xFFFFE57F),
                         ),
                       ),
                       SizedBox(height: 4),
