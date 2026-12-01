@@ -4,6 +4,10 @@ A mobile app to organize your home pantry, plan meals and never waste food. It t
 
 I designed and developed this project entirely on my own as a personal project.
 
+## 🚧 Stato del progetto
+
+L'app è completa in tutte le sue funzionalità: sto lavorando agli ultimi ritocchi prima di pubblicarla su App Store e Google Play.
+
 ## Features
 
 - **Pantry with expiry tracking** — add products to your virtual pantry with quantities and expiry dates; local notifications warn you before food expires.
