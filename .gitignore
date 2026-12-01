@@ -54,3 +54,6 @@ build/
 
 # FVM Version Cache
 .fvm/flutter_sdk
+
+# Claude Code
+.claude/
